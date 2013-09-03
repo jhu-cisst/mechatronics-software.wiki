@@ -18,9 +18,9 @@ In the software and the FPGA design, channel numbering starts at 0 so the 4 axes
 ## 2.1  FPGA1394_QLA board set 
 As mentioned in the overview, the controller set has one FPGA board and one QLA board (See Fig. 1 ).
 
-<img src="/imgs/boardset.png" alt="boradset" style="width: 200px;"/>
-<img src="/imgs/fpga.png" alt="fpga" style="width: 200px;"/>
-<img src="/imgs/qla.png" alt="qla" style="width: 200px;"/>
+<img src="https://raw.github.com/wiki/jhu-cisst/mechatronics-software/imgs/boardset.png" alt="boradset" style="width: 200px;"/>
+<img src="https://raw.github.com/wiki/jhu-cisst/mechatronics-software/imgs/fpga.png" alt="fpga" style="width: 200px;"/>
+<img src="https://raw.github.com/wiki/jhu-cisst/mechatronics-software/imgs/qla.png" alt="qla" style="width: 200px;"/>
 
 
 ## 2.2  Interface 

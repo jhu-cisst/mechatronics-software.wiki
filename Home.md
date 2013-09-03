@@ -1,1 +1,12 @@
-Welcome to the mechatronics-software wiki!
+## About
+This is a git clone of https://trac.lcsr.jhu.edu/mechatronics firmware. See http://jhu-cisst.github.io/mechatronics/ for details. The FPGA_QLA project includes firmware written in Verilog. 
+
+## List of branches
+* **master**: master branch 
+* **broadcast**: code to support broadcast write
+
+## Documentation
+* [Development Environment](wiki/Development-Environment)
+* [Interface Specification (IEEE-1394 packet formats)](wiki/InterfaceSpec)
+* [Low-level Software API](wiki/Low-Level-Software-API)
+* [Low-level Example Programs](wiki/Example-Programs)

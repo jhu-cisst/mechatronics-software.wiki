@@ -1,6 +1,4 @@
-[[PageOutline(1-3, Table of Contents, pullout, numbered)]]
-
-= 1  Overview =
+# 1  Overview 
 
 The ''FPGA Quad-Linear-Amplifier Controller'' (FPGA1394-QLA) is an IEEE1394 based controller board set that comprises one general purpose FPGA controller board, with IEEE-1394a interface, and one linear power amplifier board, that supports up to 4 DC brush motors. The power amplifier has a linear design that is based on the TI/Burr-Brown OPA549 power amplifier, which provides up to 6A continuous current at a maximum supply voltage of 48V. The controller board contains a contains a field programmable gate array (FPGA) that provides the IEEE1394 interface to the different I/O components:   TODO: COLOR
 
@@ -16,37 +14,39 @@ The ''FPGA Quad-Linear-Amplifier Controller'' (FPGA1394-QLA) is an IEEE1394 base
 In the software and the FPGA design, channel numbering starts at 0 so the 4 axes are labeled 0,1,2,3. In the electrical schematic, numbering starts at 1 (this was done to avoid an apparent bug in the Protel design software when doing a multi-channel design starting with channel 0). The PCB silkscreen also labels the 4 channels as Axis 1-4. To avoid confusion, this document uses the software convention of starting the numbering at 0.
 
 
-= 2  Hardware =
-== 2.1  FPGA1394_QLA board set ==
+# 2  Hardware 
+## 2.1  FPGA1394_QLA board set 
 As mentioned in the overview, the controller set has one FPGA board and one QLA board (See Fig. 1 ).
 
-[[Image(boardset.png, height=180px)]]  [[Image(fpga.png, height=160px)]]   [[Image(qla.png, height=160px)]]
+<img src="./imgs/boardset.png alt="boradset" style="width: 200px;"/>
+<img src="./imgs/fpga.png alt="fpga" style="width: 200px;"/>
+<img src="./imgs/qla.png alt="qla" style="width: 200px;"/>
 
-== 2.2  Interface ==
+
+## 2.2  Interface 
 The board is connected to computer using an IEEE-1394 (!FireWire) cable and the digital power is either from an external power supply or from the cable.
 
 [[Image(interface.png, height=180px)]]
 
-== 2.3  Breakout Board ==
+## 2.3  Breakout Board 
 The FPGA1394 QLA controller board can be connected to individual motors via a breakout board. One DB9M to DB9F and one VHDCI 68-pin Male to SCSI-3 68-pin Male cable connect the breakout board and the controller board together.
 
 [[Image(breakout.png, height=180px)]]           [[Image(connect.png, height=180px)]]
 
 
-= 3  Development Environment Setup =
+# 3  Development Environment Setup 
 The current software is written in C/C++ and uses the libraw1394 library under Linux. See http://www.dennedy.org/libraw1394/ for libraw1394 documentation. 
 
-== 3.1  Install libraw1394 on Ubuntu ==
+## 3.1  Install libraw1394 on Ubuntu 
 You can use Synaptic to install packages or the command line.
  * '''Synaptic:''' Search for raw1394 and install the libraw1394-dev package.
  * '''Terminal:''' On the command line, install it with:
 
-{{{
-#!sh
+```sh
    sudo apt-get install libraw1394-dev
-}}}
+```
 
-== 3.2 Set permission for 1394 device ==
+## 3.2 Set permission for 1394 device 
 If you installed linux recently, you are likely to have Kernel 3.x with the new Juju firewire driver stack, which means the firewire device would be /dev/fw* instead of the old /dev/raw1394*. In order to run the control software without root permission, please do the following steps:
  * Create /etc/udev/rules.d folder if it's not there
  * Add rules for /dev/fw* devices (or /dev/raw1394* for Ubuntu versions prior to 10.04)
@@ -54,15 +54,14 @@ If you installed linux recently, you are likely to have Kernel 3.x with the new 
  * Add current User to Group '''fpgaqla''' 
  * Restart computer
 
-{{{
-#!sh
+```sh
    sudo mkdir /etc/udev/rules.d
    cd
-   echo 'KERNEL=="fw*", GROUP="fpgaqla", MODE="0660"' > ~/80-firewire-fpgaqla.rules
+   echo 'KERNEL##"fw*", GROUP="fpgaqla", MODE="0660"' > ~/80-firewire-fpgaqla.rules
    sudo mv ~/80-firewire-fpgaqla.rules /etc/udev/rules.d/80-firewire-fpgaqla.rules 
    sudo addgroup fpgaqla  
    sudo adduser `whoami` fpgaqla
-}}}
+```
 
 
 For more information about Juju migration: https://ieee1394.wiki.kernel.org/index.php/Juju_Migration
@@ -71,44 +70,39 @@ For more information about Juju migration: https://ieee1394.wiki.kernel.org/inde
  * Replace the "fw*" line above by "raw1394*".
  * Autoload kernel module '''raw1394''' at startup: add "raw1394" to the end of /etc/modules file
 
-{{{
-#!sh
+```sh
     sudo sh -c 'echo "raw1394" >> /etc/modules'
-}}}
+```
 
 
-== 3.2  Run Test Code ==
+## 3.2  Run Test Code 
 '''Check Firewire Module:''' To make sure the Firewire driver stacks are loaded, run this command:
-{{{
-#!sh
+```sh
    lsmod |grep 'firewire\|1394'
-}}}
+```
 On Lucid or older (raw1394 stack), it should return something like this:
-{{{
-#!sh
+```sh
    ~@: lsmod | grep 'firewire\|1394'
        dv1394 18602 0
        ochi1394 30338 1 dv1394
        raw1394 25814 0
        ieee1394 95219 3 dv1394,ohci1394,raw1394
-}}}
+```
 On Maverick or newer (Juju stack), it should return this:
-{{{
-#!sh
+```sh
    ~@: lsmod | grep 'firewire\|1394'
        firewire_ohci 24679 0
        firewire_core 54327 1 firewire_ohci
        crc_itu_t 1739 1 firewire_core
-}}}
+```
 If the return value is not correct, please load the corresponding Firewire stacks. See Ubuntu Firewire wiki https://help.ubuntu.com/community/FireWire for details.
 
 '''Test code:''' Next checkout, compile and run the IEEE 1394 utilities from the Mechatronics SVN repository (https://svn.lcsr.jhu.edu/mechatronics/trunk/Software/util)
 
-{{{
-#!sh
+```sh
     svn co https://svn.lcsr.jhu.edu/mechatronics/trunk/Software/util
     make
-}}}
+```
 
  * Run test code: 
 
@@ -118,11 +112,10 @@ If the return value is not correct, please load the corresponding Firewire stack
  || time1394 || perform timing tests of read / write ||
     Table 1: list of utility functions
 
-{{{
-#!sh
+```sh
     ~@: ./quad1394 0x05 
         0x00003F3F
-}}}
+```
 
 
 Go to the [https://trac.lcsr.jhu.edu/mechatronics/wiki/InterfaceSpec/ NEXT] section (Interface Specification) or return to the [https://trac.lcsr.jhu.edu/mechatronics/wiki/WikiStart#Documentation/ INDEX]

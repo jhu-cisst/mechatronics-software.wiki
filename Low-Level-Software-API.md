@@ -27,4 +27,4 @@ while (1) {
 ```
 
 
-Go to the [https://trac.lcsr.jhu.edu/mechatronics/wiki/ExamplePrograms/ NEXT] section (Example Program)  or return to the [https://trac.lcsr.jhu.edu/mechatronics/wiki/WikiStart#Documentation/ INDEX]
+Go to the [NEXT](wiki/Example-Programs) section (Example Program)  or return to the [INDEX](http://jhu-cisst.github.io/mechatronics/)

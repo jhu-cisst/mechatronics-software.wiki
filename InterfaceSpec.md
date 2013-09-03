@@ -1,5 +1,3 @@
-## Interface Spec 
-
 ## 1  Overview 
 The FPGA supports two types of data transfer: Quadlet Transfer and Block Transfer. For quadlet transfers, a quadlet packet with address field is sent to the FGPA and the FGPA will either send the requested data back for the read case or have the write request executed. The quadlet transfer is often used for debugging or initialization of the FPGA connection. Because only one 32-bit register of the specified channel can be read or written, the quadlet transfer is not appropriate for reading and sending data in the robot servo control thread for performance reasons. In contrast, the block transfer supports reads and writes to a few key registers for all channels at one time. 
 
@@ -9,31 +7,31 @@ All of the I/O resources are directly accessible by software via quadlet transfe
 The address field for quadlet transfers is interpreted as follows: bits 7-4 address a channel, while bits 0-4 address a device on that channel. The address map is listed in Table 1. One detail of note is that channel devices begin at channel address 1, as channel address 0 specifies the global I/O module, whose address map is also shown in the table.
 Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface specification has been defined to accommodate up to 8 channels. Detailed description of each register is available below.
 
-
-| Bits 7-4 | '''Bits 3-0''' || '''Description (Read)'''                       || '''Description (Write)'''
- || 0(Global Register)   ||   0            || Status Register                                || Power and relay control
- ||                      ||   1            || IEEE 1394 Physical Layer Chip Control Register || IEEE 1394 Physical Layer Chip Control Register
- ||                      ||   2            || IEEE 1394 Physical Layer Chip Data Register    || IEEE 1394 Physical Layer Chip Data Register
- ||                      ||   3            || Watchdog Timeout Period Register               || Watchdog Timeout Period Register
- ||                      ||   4            || FPGA Hardware Version                          ||
- ||                      ||   5            || Amplifier temperature                          ||
- ||                      ||   6            || DOUT (digital output) status                   || DOUT (digital output)
- ||                      ||   7            || FPGA Firmware Version                          || 
- ||                      ||   8            || PROM status                                    || PROM command
- ||                      ||   9            || PROM result                                    ||
- ||                      ||  10            || Digital inputs (and output state)              ||
- ||                      ||  11-15         || Unused
- || 1-4(Channel Select)  ||   0            || ADC Data Register                              ||
- ||                      ||   1            || DAC Control Register                           || DAC Control Register
- ||                      ||   2            || Unused                                         ||
- ||                      ||   3            || Unused                                         ||
- ||                      ||   4            || Quadrature Encoder Preload Register            ||
- ||                      ||   5            || Quadrature Encoder Data Register               ||
- ||                      ||   6            || Encoder Period Data Register (DT)              ||
- ||                      ||   7            || Encoder Frequency Data Register (DP)           ||
- ||                      ||   8-15         || Unused                                         ||
- || 5-8                  ||   X            || Reserved for 8-axis systems                    || Reserved for 8-axis systems
- || 12 (1100)            ||   X            || Reserved for PROM                              || Reserved for PROM
+|  Bits 7-4  | Bits 3-0 | Description (Read) | Description (Read) |
+|--------  |:------------|:-----------|:-------------|
+| 0(Global Register) |  0  | Status Register | Power and relay control |
+| | 1 | IEEE 1394 Physical Layer Chip Control Register | IEEE 1394 Physical Layer Chip Control Register|
+| | 2 | IEEE 1394 Physical Layer Chip Data Register    | IEEE 1394 Physical Layer Chip Data Register |
+| | 3 | Watchdog Timeout Period Register | Watchdog Timeout Period Register |
+| | 4 | FPGA Hardware Version |                   |
+| | 5 | Amplifier temperature |
+| | 6 | DOUT (digital output) status| DOUT (digital output) |
+| | 7 | FPGA Firmware Version | |
+| | 8 | PROM status | PROM command |
+| | 9 | PROM result | |
+| | 10 | Digital inputs (and output state)              ||
+| | 11-15 | Unused |  |
+| 1-4(Channel Select) | 0 | ADC Data Register | |
+| | 1 | DAC Control Register | DAC Control Register |
+| | 2 | Unused |
+| | 3 | Unused |
+| | 4 | Quadrature Encoder Preload Register|
+| | 5 | Quadrature Encoder Data Register |
+| | 6 | Encoder Period Data Register (DT) |
+| | 7 | Encoder Frequency Data Register (DP) |
+| | 8-15 | Unused |
+| 5-8 | X | Reserved for 8-axis systems | Reserved for 8-axis systems |
+| 12 (1100) | X | Reserved for PROM | Reserved for PROM |
 
          Table 1: Device map of quadlet transaction address field
 
@@ -46,23 +44,24 @@ Please note that the N is chosen to be 4, but can be changed to support other ha
  * DT: FPGA measures the time between two rising edges on the encoder A channel; this works well for slow speeds (assuming that the counter does not overflow)
  * DP: FPGA counts the number of quadrature pulses that occur over a given time period; this works well for high speeds (assuming that the counter does not overflow) [''NOTE: this method is likely to be eliminated in the next firmware revision'']
 
-|| '''Read Packet'''  || '''Write Packet'''    ||
-|| Timestamp          || Motor Current 1       ||
-|| Status             ||     ...               ||
-|| Digital I/O        || Motor Current N       ||
-|| Temperature        || Power / Relay Control ||
-|| Pot / Cur 1        ||
-||    ...             ||
-|| Pot / Cur N        ||
-|| Encoder 1          ||
-||    ...             ||
-|| Encoder N          ||
-|| Encoder Vel (DT) 1 ||
-||    ...             ||
-|| Encoder Vel (DT) N ||
-|| Encoder Vel (DP) 1 ||
-||    ...             ||
-|| Encoder Vel (DP) N ||
+|  Read Packet  | Write Packet |
+|--------  |:------------|
+| Timestamp          | Motor Current 1       |
+| Status             |     ...               |
+| Digital I/O        | Motor Current N       |
+| Temperature        | Power / Relay Control |
+| Pot / Cur 1        |
+|    ...             |
+| Pot / Cur N        |
+| Encoder 1          |
+|    ...             |
+| Encoder N          |
+| Encoder Vel (DT) 1 |
+|    ...             |
+| Encoder Vel (DT) N |
+| Encoder Vel (DP) 1 |
+|    ...             |
+| Encoder Vel (DP) N |
 
 Table 2: Block data format
 
@@ -72,19 +71,20 @@ Table 2: Block data format
 This 32-bit status register provides motor and board status information. The
 meaning for each bit is shown in the following table.
 
- ||'''Bit'''|| '''Description''' || 
- || 31-28   || Number of channels (4) ||
- || 27-24   || Rotary Switch     ||
- ||    23   || Watchdog Timeout  ||
- || 22-20   || Unused (0)        ||
- ||    19   || Motor voltage good ||
- ||    18   || Power enable control ||
- ||    17   || Safety relay status ||
- ||    16   || Safety relay control ||
- || 15-12   || Unused (0)        ||
- ||  11-8   || Amplifiers enabled (1) or fault (0) ||
- ||   7-4   || Amplifiers disabled due to feedback current check (1) || 
- ||   3-0   || Amplifier enable control ||
+|  Bit  | Description |
+|-----  |:------------|
+| 31-28 | Number of channels (4) |
+| 27-24 | Rotary Switch     |
+|    23 | Watchdog Timeout  |
+| 22-20 | Unused (0)        |
+|    19 | Motor voltage good |
+|    18 | Power enable control |
+|    17 | Safety relay status |
+|    16 | Safety relay control |
+| 15-12 | Unused (0)        |
+|  11-8 | Amplifiers enabled (1) or fault (0) |
+|   7-4 | Amplifiers disabled due to feedback current check (1) |
+|   3-0 | Amplifier enable control |
 
 #### 4.1.2 Rotary Switch 
 A rotary switch is available on each FPGA controller board. Its value can be used as the identifier for each board set, when multiple board sets are daisy-chained to control more than 4 motors. This is important because the computer program needs to specify the destination ID in the packet header, which is automatically assigned by the IEEE-1394 physical layer. The rotary switch value is bits 24-27 in the Status data. In the example Status read, the rotary switch is set to 5.
@@ -98,18 +98,19 @@ A rotary switch is available on each FPGA controller board. Its value can be use
 ### 4.2 Status (Write)
 The status register can be written to enable/disable power and relays. The bits definitions are as follows:
 
- ||'''Bit'''|| '''Description''' || 
- || 31-22   || Unused (0) ||
- ||    21   || Mask for software reset ||
- ||    20   || Reset globally ||
- ||    19   || Mask for power enable ||
- ||    18   || Power enable control ||
- ||    17   || Mask for safety relay ||
- ||    16   || Safety relay control ||
- || 15-12   || Unused (0)        ||
- ||  11-8   || Masks for amplifier enable ||
- ||   7-4   || Unused (0)
- ||   3-0   || Amplifier enable control ||
+|  Bit  | Description |
+|-----  |:------------|
+| 31-22  | Unused (0) |
+|    21  | Mask for software reset |
+|    20  | Reset globally |
+|    19  | Mask for power enable |
+|    18  | Power enable control |
+|    17  | Mask for safety relay |
+|    16  | Safety relay control |
+| 15-12  | Unused (0)        |
+|  11-8  | Masks for amplifier enable |
+|   7-4  | Unused (0) |
+|   3-0  | Amplifier enable control |
 
 #### 4.2.1 Enable / Disable Motor Power
 The Quad-Linear-Amplifier boards have two level power control. The FPGA can control the amplifier board’s motor voltage regulator chip to turn on/off the motor voltage power for the entire board. Also, a control pin is connected to each Op-Amp’s E/S pin, thus providing amplifier enable/disable control for each individual axis. The board level power is set by the power enable control bit, and the axis level power enable can be controlled by changing the amplifier enable bits. The indicator LED will be turned on if the corresponding axis is enabled.
@@ -268,13 +269,14 @@ Example 2: Read velocity (DP) for Axis 3 using quadlet read
 
 #### 4.10 DAC Motor Currents 
 For each axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output the commanded motor current. The relationship between DAC counts and commanded motor current is shown in following table. 
- 
-     || DAC Counts || Motor Current ||
-     ||  0x0000       ||   -6.25 A        ||
-     ||  0x8000       ||     0.00 A        ||
-     ||  0xFFFF        ||    +6.25          ||
+
+| DAC Counts | Motor Current |
+|----------  |:------------|
+|  0x0000    |   -6.25 A   |
+|  0x8000    |     0.00 A  |
+|  0xFFFF    |    +6.25    |
     
-  Table 2: DAC Cnts to Currents
+ &nbsp; Table 2: DAC Cnts to Currents
 
 Example: Set Axis 3 motor current to +254 mA
 
@@ -321,5 +323,6 @@ Reference: Book Chapter 11/22
 ### Reference 
 Firewire System Architecture Second Edition IEEE 1394a
 
-
-Go to the [NEXT](Low-Level-Software-API) section (Low-Level Software API)  or return to the [INDEX](http://jhu-cisst.github.io/mechatronics/)
+## Navigation
+* Go to the [NEXT](Low-Level-Software-API) section (Low-Level Software API)  or 
+* Return to the [INDEX](http://jhu-cisst.github.io/mechatronics/)

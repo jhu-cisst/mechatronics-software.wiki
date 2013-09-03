@@ -37,6 +37,7 @@ Run the program as follows:
 ./qlatest <b>  [-pP]
 ```
 
-where `<b>` is the board number (from ID switch) and `P` is the Firewire port number (default 0). The program displays a menu of different tests that can be run.
+where `<b>` is the board number (from ID switch) and `P` is the Firewire port number (default 0). The program displays a menu of different tests that can be run.  
 
+##### Hardware setup for `qlatest`
 ![QLA test setup ](imgs/QLA-Test-Setup.png)

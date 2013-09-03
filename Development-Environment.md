@@ -25,21 +25,21 @@ As mentioned in the overview, the controller set has one FPGA board and one QLA 
 ## 2.2  Interface 
 The board is connected to computer using an IEEE-1394 (!FireWire) cable and the digital power is either from an external power supply or from the cable.
 
-[[Image(interface.png, height=180px)]]
+![interface.png](imgs/interface.png)
 
 ## 2.3  Breakout Board 
 The FPGA1394 QLA controller board can be connected to individual motors via a breakout board. One DB9M to DB9F and one VHDCI 68-pin Male to SCSI-3 68-pin Male cable connect the breakout board and the controller board together.
 
-[[Image(breakout.png, height=180px)]]           [[Image(connect.png, height=180px)]]
-
+![breakout.png](imgs/breakout.png)  &nbsp; 
+![connect.png](imgs/connect.png)
 
 # 3  Development Environment Setup 
 The current software is written in C/C++ and uses the libraw1394 library under Linux. See http://www.dennedy.org/libraw1394/ for libraw1394 documentation. 
 
 ## 3.1  Install libraw1394 on Ubuntu 
 You can use Synaptic to install packages or the command line.
- * '''Synaptic:''' Search for raw1394 and install the libraw1394-dev package.
- * '''Terminal:''' On the command line, install it with:
+ * **Synaptic:** Search for raw1394 and install the libraw1394-dev package.
+ * **Terminal:** On the command line, install it with:
 
 ```sh
    sudo apt-get install libraw1394-dev
@@ -47,10 +47,10 @@ You can use Synaptic to install packages or the command line.
 
 ## 3.2 Set permission for 1394 device 
 If you installed linux recently, you are likely to have Kernel 3.x with the new Juju firewire driver stack, which means the firewire device would be /dev/fw* instead of the old /dev/raw1394*. In order to run the control software without root permission, please do the following steps:
- * Create /etc/udev/rules.d folder if it's not there
- * Add rules for /dev/fw* devices (or /dev/raw1394* for Ubuntu versions prior to 10.04)
- * Create Group '''fpgaqla'''
- * Add current User to Group '''fpgaqla''' 
+ * Create `/etc/udev/rules.d` folder if it's not there
+ * Add rules for `/dev/fw*` devices (or `/dev/raw1394*` for Ubuntu versions prior to 10.04)
+ * Create Group **fpgaqla**
+ * Add current User to Group **fpgaqla**
  * Restart computer
 
 ```sh
@@ -65,9 +65,9 @@ If you installed linux recently, you are likely to have Kernel 3.x with the new 
 
 For more information about Juju migration: https://ieee1394.wiki.kernel.org/index.php/Juju_Migration
 
-'''For Ubuntu versions prior to 10.04''' 
- * Replace the "fw*" line above by "raw1394*".
- * Autoload kernel module '''raw1394''' at startup: add "raw1394" to the end of /etc/modules file
+**For Ubuntu versions prior to 10.04**
+ * Replace the `fw*` line above by `raw1394*`.
+ * Autoload kernel module `raw1394` at startup: add `raw1394` to the end of `/etc/modules` file
 
 ```sh
     sudo sh -c 'echo "raw1394" >> /etc/modules'
@@ -75,7 +75,9 @@ For more information about Juju migration: https://ieee1394.wiki.kernel.org/inde
 
 
 ## 3.2  Run Test Code 
-'''Check Firewire Module:''' To make sure the Firewire driver stacks are loaded, run this command:
+**Check Firewire Module:**
+
+To make sure the Firewire driver stacks are loaded, run this command:
 ```sh
    lsmod |grep 'firewire\|1394'
 ```
@@ -96,25 +98,29 @@ On Maverick or newer (Juju stack), it should return this:
 ```
 If the return value is not correct, please load the corresponding Firewire stacks. See Ubuntu Firewire wiki https://help.ubuntu.com/community/FireWire for details.
 
-'''Test code:''' Next checkout, compile and run the IEEE 1394 utilities from the Mechatronics SVN repository (https://svn.lcsr.jhu.edu/mechatronics/trunk/Software/util)
+**Test code:** 
+Next checkout, compile and run the IEEE 1394 utilities from the Mechatronics SVN repository (https://svn.lcsr.jhu.edu/mechatronics/trunk/Software/util)
 
 ```sh
     svn co https://svn.lcsr.jhu.edu/mechatronics/trunk/Software/util
     make
 ```
 
- * Run test code: 
+ * Run test code:   
+**Table 1:** list of utility functions
+| Name | Description |
+|-----|:------------|
+| info1394 | display information about IEEE-1394 devices | 
+| quad1394 | quadlet transfer read / write |
+| block1394 | block transfer read / write |
+| time1394 | perform timing tests of read / write |
 
- || info1394 || display information about IEEE-1394 devices|| 
- || quad1394  || quadlet transfer read / write||
- || block1394 || block transfer read / write ||
- || time1394 || perform timing tests of read / write ||
-    Table 1: list of utility functions
-
+**Example:**
 ```sh
     ~@: ./quad1394 0x05 
         0x00003F3F
 ```
 
-
-Go to the [https://trac.lcsr.jhu.edu/mechatronics/wiki/InterfaceSpec/ NEXT] section (Interface Specification) or return to the [https://trac.lcsr.jhu.edu/mechatronics/wiki/WikiStart#Documentation/ INDEX]
+## Navigation
+* Go to the [NEXT](InterfaceSpec) section (Interface Specification) or 
+* Return to the [INDEX](http://jhu-cisst.github.io/mechatronics/)

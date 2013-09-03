@@ -39,4 +39,4 @@ Run the program as follows:
 
 where `<b>` is the board number (from ID switch) and `P` is the Firewire port number (default 0). The program displays a menu of different tests that can be run.
 
-![QLA test setup ](wiki/imgs/QLA-Test-Setup.png)
+![QLA test setup ](imgs/QLA-Test-Setup.png)

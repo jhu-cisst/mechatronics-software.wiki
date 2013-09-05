@@ -108,6 +108,7 @@ Next checkout, compile and run the IEEE 1394 utilities from the Mechatronics SVN
 
  * Run test code:   
 **Table 1:** list of utility functions
+
 | Name | Description |
 |-----|:------------|
 | info1394 | display information about IEEE-1394 devices | 

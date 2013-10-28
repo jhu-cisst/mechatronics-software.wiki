@@ -7,7 +7,7 @@ All of the I/O resources are directly accessible by software via quadlet transfe
 The address field for quadlet transfers is interpreted as follows: bits 7-4 address a channel, while bits 0-4 address a device on that channel. The address map is listed in Table 1. One detail of note is that channel devices begin at channel address 1, as channel address 0 specifies the global I/O module, whose address map is also shown in the table.
 Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface specification has been defined to accommodate up to 8 channels. Detailed description of each register is available below.
 
-|  Bits 7-4  | Bits 3-0 | Description (Read) | Description (Read) |
+|  Bits 7-4  | Bits 3-0 | Description (Read) | Description (Write) |
 |--------  |:------------|:-----------|:-------------|
 | 0(Global Register) |  0  | Status Register | Power and relay control |
 | | 1 | IEEE 1394 Physical Layer Chip Control Register | IEEE 1394 Physical Layer Chip Control Register|

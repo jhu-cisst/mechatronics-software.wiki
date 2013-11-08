@@ -99,10 +99,10 @@ On Maverick or newer (Juju stack), it should return this:
 If the return value is not correct, please load the corresponding Firewire stacks. See Ubuntu Firewire wiki https://help.ubuntu.com/community/FireWire for details.
 
 **Test code:** 
-Next checkout, compile and run the IEEE 1394 utilities from the Mechatronics SVN repository (https://svn.lcsr.jhu.edu/mechatronics/trunk/Software/util)
+Next checkout, compile and run the IEEE 1394 utilities from the Mechatronics GIT repository (https://github.com/jhu-cisst/mechatronics-software/tree/master/util)
 
 ```sh
-    svn co https://svn.lcsr.jhu.edu/mechatronics/trunk/Software/util
+    svn co https://github.com/jhu-cisst/mechatronics-software/trunk/util
     make
 ```
 

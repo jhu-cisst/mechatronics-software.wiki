@@ -372,13 +372,13 @@ A 16 quadlets (64 bytes) buffer is allocated in the FPGA and can be accessed at 
 ./block1394 0x3100 16 0x0100 0x0200 ..... 0x1000 
 
 # 2 Trigger block write
-./quad1394 0x3100 0xFF0000F
+./quad1394 0x3100 0xFF0000F  # last 8-bit is NumOfQuad - 1
 ```  
 
 To read a block of data from the PROM:  
 ```sh
 # 1 Trigger block read   
-./quad1394 0x3000 0xFE00000F
+./quad1394 0x3000 0xFE00000F  # last 8-bit is NumOfQuad - 1
 
 # 2 Block read data from the data   
 ./block1394 0x3100 16

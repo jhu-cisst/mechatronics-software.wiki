@@ -319,21 +319,55 @@ Reference: Book Chapter 11/22
 
 ### 5 PROM 25AA128 (QLA)
 #### 5.1 About
-The 25AA128 is a 128 kb PROM installed on the QLA with a page size of 64 bytes. It supports a list of commands: 
+The 25AA128 is a 128 kb PROM installed on the QLA with a page size of 64 bytes. It supports a list of standard commands: 
 
-| DAC Counts | Motor Current |
+| Command    | Description |
 |----------  |:------------|
-|  0x0000    |   -6.25 A   |
-|  0x8000    |     0.00 A  |
-|  0xFFFF    |    +6.25    |
+|  8'h03     |  Read       |
+|  8'h02     |  Write      |
+|  8'h04     |  Write Disable  |
+|  8'h06     |  Write Enable  |
+|  8'h05     |  Read STATUS register  |
+|  8'h01     |  Write STATUS register  |
+
+Also to support block read and write, we extended the commands 
+
+| Command    | Description |
+|----------  |:------------|
+|  8'hFE     |  Read block   |
+|  8'hFF     |  Write block  |
 
 
-#### 5.2 Quadlet 
+#### 5.2 Sending Commands 
+To send a command to the PROM, write data to 0x3000. See following examples: 
+``` sh
+# Write Enable, high 8-bit is command
+./quad1394 0x3000 0x06000000  
+
+# Write Disable, high 8-bit is command
+./quad1394 0x3000 0x04000000  
+
+# Read Staus, high 8-bit is command
+./quad1394 0x3000 0x05000000    # send command
+./quad1394 0x3002    # read result back 
+
+# Write Status
+./quad1394 0x3000 0x06000000  # enable write
+./quad1394 0x3000 0x01800000  # 0x01 command 0x80 status 
+
+# Read byte, 0x03 command 0x0010 address 
+./quad1394 0x3000 0x03001000
+
+# Write byte 
+./quad1394 0x3000 0x06000000  # enable write
+./quad1394 0x3000 0x020010AA  # write 0xAA to address 0x0010
+
+```
 
 #### 5.3 Block Read & Write
 A 16 quadlets (64 bytes) buffer is allocated in the FPGA and can be accessed at address 0x3100-0x310F. To program a block of data for example a page (64-byte) into the PROM, you need to do the following things: 
 
-```sh
+``` sh
 # 1 Block write data from the data   
 ./block1394 0x3100 16 0x0100 0x0200 ..... 0x1000 
 

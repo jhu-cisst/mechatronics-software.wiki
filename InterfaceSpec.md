@@ -317,6 +317,39 @@ Send command through Control Register and Read from Data Register
 
 Reference: Book Chapter 11/22 
 
+### 5 PROM 25AA128 (QLA)
+#### 5.1 About
+The 25AA128 is a 128 kb PROM installed on the QLA with a page size of 64 bytes. It supports a list of commands: 
+
+| DAC Counts | Motor Current |
+|----------  |:------------|
+|  0x0000    |   -6.25 A   |
+|  0x8000    |     0.00 A  |
+|  0xFFFF    |    +6.25    |
+
+
+#### 5.2 Quadlet 
+
+#### 5.3 Block Read & Write
+A 16 quadlets (64 bytes) buffer is allocated in the FPGA and can be accessed at address 0x3100-0x310F. To program a block of data for example a page (64-byte) into the PROM, you need to do the following things: 
+
+```sh
+# 1 Block write data from the data   
+./block1394 0x3100 16 0x0100 0x0200 ..... 0x1000 
+
+# 2 Trigger block write
+./quad1394 0x3100 0xFF0000F
+```  
+
+To read a block of data from the PROM:  
+```sh
+# 1 Trigger block read   
+./quad1394 0x3000 0xFE00000F
+
+# 2 Block read data from the data   
+./block1394 0x3100 16
+```  
+
 ### TODO
  * Verify Velocity Read
 

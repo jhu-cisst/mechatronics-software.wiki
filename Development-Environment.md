@@ -96,7 +96,8 @@ On Maverick or newer (Juju stack), it should return this:
        firewire_core 54327 1 firewire_ohci
        crc_itu_t 1739 1 firewire_core
 ```
-If the return value is not correct, please load the corresponding Firewire stacks. See Ubuntu Firewire wiki https://help.ubuntu.com/community/FireWire for details.
+NOTE: the numbers in second column are SIZE and may be different from the value listed here.  
+If the return value (first and third columns) is not correct, please load the corresponding Firewire stacks. See Ubuntu Firewire wiki https://help.ubuntu.com/community/FireWire for details.
 
 **Test code:** 
 Next checkout, compile and run the IEEE 1394 utilities from the Mechatronics GIT repository (https://github.com/jhu-cisst/mechatronics-software/tree/master/util)

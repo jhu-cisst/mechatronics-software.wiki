@@ -56,7 +56,7 @@ If you installed linux recently, you are likely to have Kernel 3.x with the new 
 ```sh
    sudo mkdir /etc/udev/rules.d
    cd
-   echo 'KERNEL##"fw*", GROUP="fpgaqla", MODE="0660"' > ~/80-firewire-fpgaqla.rules
+   echo 'KERNEL=="fw*", GROUP="fpgaqla", MODE="0660"' > ~/80-firewire-fpgaqla.rules
    sudo mv ~/80-firewire-fpgaqla.rules /etc/udev/rules.d/80-firewire-fpgaqla.rules 
    sudo addgroup fpgaqla  
    sudo adduser `whoami` fpgaqla

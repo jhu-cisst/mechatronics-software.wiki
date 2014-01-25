@@ -11,3 +11,13 @@ This is a git clone of https://trac.lcsr.jhu.edu/mechatronics firmware. See http
 * [Low-level Software API](wiki/Low-Level-Software-API)
 * [Low-level Example Programs](wiki/Example-Programs)
 * [Software Release Notes](wiki/Release-Note)
+
+## Software Compatibility Matrix
+
+|         |  F Rev 1.0 - 3.0  | F Rev 4.0 | 
+|-------- |:------------|:-----------|
+|**S Rev 1.0** |   YES       |  NO        |
+| **S Master**  |   YES       |  YES       |
+NOTE: 
+* S - Software  
+* F - Firmware

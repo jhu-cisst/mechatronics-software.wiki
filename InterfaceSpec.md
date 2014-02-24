@@ -186,7 +186,28 @@ Example: Quadlet temperature read, T1 = 0x3F/2 = 31.5 deg  T2 = 0x3D/2 = 30.5 de
     0x003D3F
 ```
 
-### 4.5 ADC: Motor Current Feedback 
+### 4.5 Digital Input/Output Value
+Read current digital input/output from address 0x0A. Note this data is also available in block transfer. The return value includes _v-fault_, _enc-a_, _enc-b_, _enc-i_, _dout_, _nlim_, _plim_, _home_ values as detailed in the following table. Note, high bit number always maps to high axis number. For example, data[3] is home for axis 4. 
+
+```sh
+# read digital input/output value
+ ~@: ./quad1394 0x0A
+```
+
+|  Bit  | Description |
+|-----  |:------------|
+|    31  | V-Fault (short in encoder circuit) |
+| 30-28  | Unused (0) |
+| 27-24  | Encoder Channel A |
+| 23-20  | Encoder Channel B |
+| 19-16  | Encoder Index |
+| 15-12  | Digital Output |
+|  11-8  | Negative Limit |
+|   7-4  | Positive Limit |
+|   3-0  | Home Limit|
+
+
+### 4.6 ADC: Motor Current Feedback 
 Motor current can be read from a 16-bit analog-to-digital converter (ADC) LTC1864. ADC counts reading 0x0000, 0x8000 and 0xFFFF correspond to motor currents -6.25 A, 0.00 A and +6.25 A, respectively, and Eq. (1) converts ADC counts to mA. 
 ```cpp
  Im = 6250 * 2 / (0xFFFF - 0x0000)Icnt - 6250 = 0.190737Icnt - 6250
@@ -202,7 +223,7 @@ Example: Sample motor current quadlet read for Axis 3
 
 The motor current for Axis 3 is Im = 0x7FBD × 0.190737 − 6250 = −12.71 mA.
 
-### 4.6 ADC Analog Input (e.g. Potentiometer) Feedback 
+### 4.7 ADC Analog Input (e.g. Potentiometer) Feedback 
 The analog input feedback uses a reference voltage of 4.5 V and its reading can be obtained from ADC LTC1864. The following equation converts ADC counts to Volts:
 
 ```cpp
@@ -220,7 +241,7 @@ Example: Sample potentiometer voltage quadlet read for Axis 3
 
 The analog input for Axis 3 is Vang = 0x047F × 0.00006866559 = 0.079 V. If the analog input is a potentiometer voltage, you will also need hardware specific information to convert the POT voltage into either translation or rotation units.
 
-#### 4.7 Encoder Counts
+#### 4.8 Encoder Counts
 
 The FPGA1394 QLA controller board supports quadrature encoder input and gives incremental position measurements in counts. The 24-bit encoder counter will overflow when the count drops below 0 or increases beyond 0xFFFFFF, so it is important to either preload the counter with the midpoint value (0x7FFFFF) during initialization or manage the underflow/overflow in software. The unit conversion equation is
 
@@ -236,7 +257,7 @@ Example: Read encoder counts for Axis 3 using quadlet read
     0x007FFFFF
 ```
 
-#### 4.8 Encoder Preload 
+#### 4.9 Encoder Preload 
 Preload encoder counts into the encoder register in the FPGA.
 
 Example: Preload 0x7FFFF to encoder register for Axis 3
@@ -249,7 +270,7 @@ Example: Preload 0x7FFFF to encoder register for Axis 3
 This command changes the axis 3 encoder preload to 0x7FFFFF.
 
 
-#### 4.9 Encoder Velocity 
+#### 4.10 Encoder Velocity 
 
 The board has two built-in methods to compute velocity based on optical encoder inputs. Using hardware to compute velocity ensures a higher degree of accuracy as compared to difference formulas. Velocity Register 1 measures the time between transitions of the pulses (1/∆Time method, also called DT) and Velocity Register 2 gives an estimate of velocity in terms of encoder pulses in a given time interval (∆Position/∆Sample method, also called DP) . Each of these methods has limitations, however. The DT method works well at low encoder frequencies, but has poor resolution at high frequencies because the time between pulses is short. Conversely, the DP method works well at high frequencies, but has poor resolution at low frequencies because the number of pulses in a given time period is small. In terms of practical implementation, it is also important to consider that the DT method will overflow at very low encoder frequencies and the DP method will overflow at very high frequencies. The software can determine the most accurate velocity estimate at any given time using either method or by using a weighted sum of both estimates. 
 
@@ -267,7 +288,7 @@ Example 2: Read velocity (DP) for Axis 3 using quadlet read
     0xFFFFFFF
 ```
 
-#### 4.10 DAC Motor Currents 
+#### 4.11 DAC Motor Currents 
 For each axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output the commanded motor current. The relationship between DAC counts and commanded motor current is shown in following table. 
 
 | DAC Counts | Motor Current |
@@ -285,7 +306,7 @@ Example: Set Axis 3 motor current to +254 mA
 ```
 
 
-#### 4.11 Watchdog 
+#### 4.12 Watchdog 
 A 16-bit watchdog is built in each FPGA board. Watchdog counter will be reset when a write packet is received. When a watchdog timeout occurs, all four amplifiers will be disabled. The maximum watchdog period is 340 ms. If the watchdog period is set to 0x0000, then the watchdog will be disabled. The watchdog period can be read and write via quadlet read/write command. 
 
 ```sh
@@ -298,7 +319,7 @@ A 16-bit watchdog is built in each FPGA board. Watchdog counter will be reset wh
 ```
 
 
-#### 4.12 Timestamp
+#### 4.13 Timestamp
 A 32-bit counter records the time interval between each block read in counts (clock = 49.152 MHz). 
 
 ``` sh
@@ -312,7 +333,7 @@ A 32-bit counter records the time interval between each block read in counts (cl
 
 In this sample block read, the timestamp field is 0x01492252, which is 0.439 second. 
 
-#### 4.13 Physical Layer Chip Read and Write
+#### 4.14 Physical Layer Chip Read and Write
 Send command through Control Register and Read from Data Register
 
 Reference: Book Chapter 11/22 

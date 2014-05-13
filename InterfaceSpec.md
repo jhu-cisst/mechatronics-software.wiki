@@ -1,3 +1,35 @@
+**Table of Contents**  *generated with [DocToc](http://doctoc.herokuapp.com/)*
+
+- [1  Overview](#1--overview)
+- [2  Quadlet Transfer](#2--quadlet-transfer)
+- [3 Block Transfer](#3-block-transfer)
+- [4 Data Fields Description](#4-data-fields-description)
+	- [4.1 Status (Read)](#41-status-read)
+		- [4.1.2 Rotary Switch](#412-rotary-switch)
+	- [4.2 Status (Write)](#42-status-write)
+		- [4.2.1 Enable / Disable Motor Power](#421-enable--disable-motor-power)
+		- [4.2.2: Enable / Disable RELAY](#422-enable--disable-relay)
+	- [4.2 Hardware Version](#42-hardware-version)
+	- [4.3 Firmware Version](#43-firmware-version)
+	- [4.4 Temperature](#44-temperature)
+	- [4.5 Digital Input/Output Value](#45-digital-inputoutput-value)
+	- [4.6 ADC: Motor Current Feedback](#46-adc-motor-current-feedback)
+	- [4.7 ADC Analog Input (e.g. Potentiometer) Feedback](#47-adc-analog-input-eg-potentiometer-feedback)
+		- [4.8 Encoder Counts](#48-encoder-counts)
+		- [4.9 Encoder Preload](#49-encoder-preload)
+		- [4.10 Encoder Velocity](#410-encoder-velocity)
+		- [4.11 DAC Motor Currents](#411-dac-motor-currents)
+		- [4.12 Watchdog](#412-watchdog)
+		- [4.13 Timestamp](#413-timestamp)
+		- [4.14 Physical Layer Chip Read and Write](#414-physical-layer-chip-read-and-write)
+	- [5 PROM 25AA128 (QLA)](#5-prom-25aa128-qla)
+		- [5.1 About](#51-about)
+		- [5.2 Sending Commands](#52-sending-commands)
+		- [5.3 Block Read & Write](#53-block-read-&-write)
+	- [TODO](#todo)
+	- [Reference](#reference)
+- [Navigation](#navigation)
+
 ## 1  Overview 
 The FPGA supports two types of data transfer: Quadlet Transfer and Block Transfer. For quadlet transfers, a quadlet packet with address field is sent to the FGPA and the FGPA will either send the requested data back for the read case or have the write request executed. The quadlet transfer is often used for debugging or initialization of the FPGA connection. Because only one 32-bit register of the specified channel can be read or written, the quadlet transfer is not appropriate for reading and sending data in the robot servo control thread for performance reasons. In contrast, the block transfer supports reads and writes to a few key registers for all channels at one time. 
 

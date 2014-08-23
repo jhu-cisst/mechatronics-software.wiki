@@ -49,8 +49,8 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 5 | Amplifier temperature |
 | | 6 | DOUT (digital output) status| DOUT (digital output) |
 | | 7 | FPGA Firmware Version | |
-| | 8 | PROM status | PROM command |
-| | 9 | PROM result | |
+| | 8 | PROM status | N/A |
+| | 9 | PROM result | N/A |
 | | 10 | Digital inputs (and output state)              ||
 | | 11-15 | Unused |  |
 | 1-4(Channel Select) | 0 | ADC Data Register | |

@@ -436,6 +436,19 @@ To read a block of data from the PROM:
 ./block1394 0x3100 16
 ```  
 
+### 5.4 Sample C++ Code 
+```cpp
+// Address
+AmpIO_UInt16 addr = 0x0000;
+
+// Write Test data
+AmpIO_UInt8 wdata = 0xA3;  // test
+Board.PromWriteByte25AA128(addr,wdata);
+
+// Read Back
+AmpIO_UInt8 rdata;
+Board.PromReadByte25AA128(addr, rdata);
+```
 ## Reference 
 Firewire System Architecture Second Edition IEEE 1394a
 

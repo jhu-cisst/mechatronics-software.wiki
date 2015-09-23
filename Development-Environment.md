@@ -107,6 +107,7 @@ Next checkout, compile and run the IEEE 1394 utilities from the Mechatronics GIT
 
 ```sh
     svn co https://github.com/jhu-cisst/mechatronics-software/trunk/util
+    cd util
     make
 ```
 

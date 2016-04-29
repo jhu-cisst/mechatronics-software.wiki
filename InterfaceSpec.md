@@ -107,7 +107,9 @@ meaning for each bit is shown in the following table.
 | 31-28 | Number of channels (4) |
 | 27-24 | Rotary Switch     |
 |    23 | Watchdog Timeout  |
-| 22-20 | Unused (0)        |
+|    22 | eth1394 mode (Rev 5+ firmware, 0 in prior versions) |
+|    21 | QLA digital output config valid (Rev 5+ firmware, 0 in prior versions) |
+|    20 | QLA digital output config, 0=MOSFET, 1=Bidirectional (Rev 5+ firmware, 0 in prior versions) |
 |    19 | Motor voltage good |
 |    18 | Power enable control |
 |    17 | Safety relay status |
@@ -117,6 +119,7 @@ meaning for each bit is shown in the following table.
 |   7-4 | Amplifiers disabled due to feedback current check (1) |
 |   3-0 | Amplifier enable control |
 
+The QLA digital output configuration is auto-detected by the firmware (Rev 5+), and distinguishes between the bidirectional transceiver design (QLA Rev 1.4+) and the MOSFET open drain design (prior QLA versions). Note that an FPGA with firmware version less than 5 cannot control the digital outputs for QLA Rev 1.4+ because they are configured as inputs on power-up and the firmware must explicitly configure them as outputs.
 #### 4.1.2 Rotary Switch 
 A rotary switch is available on each FPGA controller board. Its value can be used as the identifier for each board set, when multiple board sets are daisy-chained to control more than 4 motors. This is important because the computer program needs to specify the destination ID in the packet header, which is automatically assigned by the IEEE-1394 physical layer. The rotary switch value is bits 24-27 in the Status data. In the example Status read, the rotary switch is set to 5.
 

@@ -134,7 +134,9 @@ The status register can be written to enable/disable power and relays. The bits 
 
 |  Bit  | Description |
 |-----  |:------------|
-| 31-22  | Unused (0) |
+| 31-24  | Unused (0) |
+|    23  | Mask for eth1394 mode, Rev 5+ firmware |
+|    22  | Set eth1394 mode, Rev 5+ firmware |
 |    21  | Mask for software reset |
 |    20  | Reset globally |
 |    19  | Mask for power enable |

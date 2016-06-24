@@ -78,6 +78,9 @@ For more information about Juju migration: https://ieee1394.wiki.kernel.org/inde
 
 
 ## 3.2  Run Test Code 
+
+**This section is only needed to debug complex issues.  In most case, skip this and start using the dVRK examples and/or the command line `qladisp`**
+
 **Check Firewire Module:**
 
 To make sure the Firewire driver stacks are loaded, run this command:

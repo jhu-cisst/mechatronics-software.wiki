@@ -114,7 +114,8 @@ meaning for each bit is shown in the following table.
 |    18 | Power enable control |
 |    17 | Safety relay status |
 |    16 | Safety relay control |
-| 15-12 | Unused (0)        |
+|    15 | Motor power fault (Rev 6+ firmware, with QLA 1.4+) |
+| 14-12 | Unused (0)        |
 |  11-8 | Amplifiers enabled (1) or fault (0) |
 |   7-4 | Amplifiers disabled due to feedback current check (1) |
 |   3-0 | Amplifier enable control |

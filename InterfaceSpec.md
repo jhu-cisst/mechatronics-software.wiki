@@ -45,13 +45,14 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 2 | IEEE 1394 Physical Layer Chip Data Register    | IEEE 1394 Physical Layer Chip Data Register |
 | | 3 | Watchdog Timeout Period Register | Watchdog Timeout Period Register |
 | | 4 | FPGA Hardware Version |                   |
-| | 5 | Amplifier temperature |
+| | 5 | Amplifier Temperature |
 | | 6 | DOUT (digital output) status| DOUT (digital output) |
 | | 7 | FPGA Firmware Version | |
 | | 8 | PROM status | N/A |
 | | 9 | PROM result | N/A |
 | | 10 | Digital inputs (and output state)              ||
-| | 11-15 | Unused |  |
+| | 11-14 | Unused |  |
+| | 15 | DEBUG Register | DEBUG Register |
 | 1-4(Channel Select) | 0 | ADC Data Register | |
 | | 1 | DAC Control Register | DAC Control Register |
 | | 2 | Unused |

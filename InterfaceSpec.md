@@ -456,6 +456,36 @@ Board.PromWriteByte25AA128(addr,wdata);
 AmpIO_UInt8 rdata;
 Board.PromReadByte25AA128(addr, rdata);
 ```
+
+## 6 Ethernet KSZ8851 (FPGA1394 Rev 1.4 or higher)
+KSZ8851 is a 10/100 Mbps Ethernet controller chip, here we document using FireWire interface to access the KSZ8851 chip including chip register read and write.
+
+### Format 
+Write FPGA register located at 0x0C to issue a Read/Write to Ethernet chip registers. And then read back result from 0x0C. 
+
+| Bits    | Description |
+|----------  |:------------|
+|  31-28     |  0 Reserved |
+|  27        |  DMA        |
+|  26        |  Reset      |
+|  25        |  R/W Read(0) or Write(1) |
+|  24        |  W/B Word(1) or Byte(0)  |
+|  23-16     |  8-bit address           |
+|  15-0      |  16-bit data             |
+
+### Examples 
+
+```sh
+# 1 Read from KSZ8851 0xC0 Chip ID and Enable Register
+./quad1394 0x0C 0x01C00000
+
+# 2 Block read data from the data   
+./quad1394 0x0x0C
+
+# Returns 0xA01C8872
+# Last 16-bits 0x8872 is the returned register value 
+```
+ 
 ## Reference 
 Firewire System Architecture Second Edition IEEE 1394a
 

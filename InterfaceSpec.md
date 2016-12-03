@@ -26,6 +26,9 @@
 	- [5.1 About](#51-about)
 	- [5.2 Sending Commands](#52-sending-commands)
 	- [5.3 Block Read & Write](#53-block-read-&-write)
+- [6 Ethernet KSZ8851](#6-ethernet-ksz8851-fpga1394-rev-14-or-higher)
+	- [6.1 Format](#61-format)
+	- [6.2 Examples](#62-examples)
 - [Reference](#reference)
 - [Navigation](#navigation)
 
@@ -460,7 +463,7 @@ Board.PromReadByte25AA128(addr, rdata);
 ## 6 Ethernet KSZ8851 (FPGA1394 Rev 1.4 or higher)
 KSZ8851 is a 10/100 Mbps Ethernet controller chip, here we document using FireWire interface to access the KSZ8851 chip including chip register read and write.
 
-### Format 
+### 6.1 Format 
 Write FPGA register located at 0x0C to issue a Read/Write to Ethernet chip registers. And then read back result from 0x0C. 
 
 | Bits    | Description |
@@ -473,7 +476,7 @@ Write FPGA register located at 0x0C to issue a Read/Write to Ethernet chip regis
 |  23-16     |  8-bit address           |
 |  15-0      |  16-bit data             |
 
-### Examples 
+### 6.2 Examples 
 
 ```sh
 # 1 Read from KSZ8851 0xC0 Chip ID and Enable Register

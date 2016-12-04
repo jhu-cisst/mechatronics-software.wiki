@@ -1,4 +1,9 @@
-# AmpIO Wrapper
+## TODO
+* Rename swig file to Amp1394.i & change module name
+* Write some testing files 
+* Document swig typemap techniques 
+
+## AmpIO Wrapper
 
 | No. | Methods         | Status | Python  |
 |-----|-----------------|--------|---|

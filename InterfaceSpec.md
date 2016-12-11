@@ -377,6 +377,21 @@ In this sample block read, the timestamp field is 0x01492252, which is 0.439 sec
 ### 4.15 Physical Layer Chip Read and Write
 Send command through Control Register and Read from Data Register
 
+``` sh
+ # 0x01: phy ctrl 0x02: phy data
+ # phy ctrl data format 
+ # bit   12: 1 write 0 read
+ # bit 11-4: 8 bit data 
+ # bit  3-0: 4 bit addr
+ # phy register format 
+ # 0x0  | 6: phycial ID | 1:R | 1:PS |
+ Example 2: Read phy register located at 0x0
+ ~@: ./quad1394 0x01 0x0000
+    0x00000004  
+
+ # Phy data = 0b00000100, so physical id = 0b000001, R = 0 PS = 0
+```
+
 Reference: Book Chapter 11/22 
 
 ## 5 PROM 25AA128 (QLA)

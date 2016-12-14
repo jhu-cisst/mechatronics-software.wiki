@@ -3,6 +3,48 @@
 * Write some testing files 
 * Document swig typemap techniques 
 
+
+## FirewirePort 
+
+| No. | Methods         | Status | Python  |
+|-----|-----------------|--------|---|
+| 1   | Constructor     | Y      | ```fw = amp1394.FirewirePort(0)``` |
+| 1   | NumberOfUsers   | Y      | ```nuser = fw.NumberOfUsers()``` |
+| 1   | GetNumOfNodes   | Y      | ```nnodes = fw.GetNumOfNodes()``` |
+| 2   | GetNode2Board   | N      | N/A  |
+| 3   | Reset           | TODO   | ```fw.Reset()``` |
+| 4   | IsOK            | TODO   | ```ok = fw.IsOK()```  |
+| 5   | AddBoard        | Y      | ```ret = fw.AddBoard(board)```  |
+| 6   | RemoveBoard     | Y      | ```ret = fw.RemoveBoard(bid)``` |
+| 7   | GetBoard        | Y      | ```board = fw.GetBoard(bid)```  |
+| 8   | GetNodeId           | Y      | ```nid = fw.GetNodeId(bid)```  |
+| 9   | GetFirmwareVersion  | Y      | ```fver = fw.GetFirmwareVersion(bid)```  |
+| 10  | ReadAllBoards  | Y      | ```ret = fw.ReadAllBoards()``` |
+| 11  | ReadAllBoardsBroadcast  | Y      | ```ret = fw.ReadAllBoardsBroadcast()``` |
+| 12  | WriteAllBoards  | Y      |  ```ret = fw.WriteAllBoards()``` |
+| 13  | WriteAllBoardsBroadcast  | Y      | ```ret = fw.WriteAllBoardsBroadcast()```  |
+| 14  | ReadQuadlet     | Y      | ```ret, val = fw.ReadQuadlet(bid, 0x03)```  |
+| 15  | WriteQuadlet    | Y      | ```ret = fw.WriteQuadlet(bid, 0x03, 0x2233)``` |
+| 16  | WriteQuadletBroadcast    | Y      | ```ret = fw.WriteQuadletBroadcast(0x03, 0x3344)```  |
+| 17  | ReadBlock       | TODO      |   |
+| 18  | WriteBlock      | TODO   |   |
+| 19  | WriteBlockBroadcast      | TODO   |   |
+| 20  | PromDelay      | Y   | ```fw.PromDelay()``` |
+| 21  | StopCycleStartPacket      | Y   | ```fw.StopCycleStartPacket()```  |
+
+
+```python
+# write quadlet 
+ret = fw.WriteQuadlet(3, 0x03, 0x8888)
+
+# read quadlet 
+ret, val = fw.ReadQuadlet(3, 0x03)
+
+# get firmware versoin
+fver = fw.GetFirmwareVersion(bid)
+```
+
+
 ## AmpIO Wrapper
 
 | No. | Methods         | Status | Python  |

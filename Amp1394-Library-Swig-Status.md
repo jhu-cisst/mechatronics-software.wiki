@@ -12,8 +12,8 @@
 | 1   | NumberOfUsers   | Y      | ```nuser = fw.NumberOfUsers()``` |
 | 1   | GetNumOfNodes   | Y      | ```nnodes = fw.GetNumOfNodes()``` |
 | 2   | GetNode2Board   | N      | N/A  |
-| 3   | Reset           | TODO   | ```fw.Reset()``` |
-| 4   | IsOK            | TODO   | ```ok = fw.IsOK()```  |
+| 3   | Reset           | Y      | ```fw.Reset()``` |
+| 4   | IsOK            | Y      | ```ok = fw.IsOK()```  |
 | 5   | AddBoard        | Y      | ```ret = fw.AddBoard(board)```  |
 | 6   | RemoveBoard     | Y      | ```ret = fw.RemoveBoard(bid)``` |
 | 7   | GetBoard        | Y      | ```board = fw.GetBoard(bid)```  |
@@ -24,11 +24,11 @@
 | 12  | WriteAllBoards  | Y      |  ```ret = fw.WriteAllBoards()``` |
 | 13  | WriteAllBoardsBroadcast  | Y      | ```ret = fw.WriteAllBoardsBroadcast()```  |
 | 14  | ReadQuadlet     | Y      | ```ret, val = fw.ReadQuadlet(bid, 0x03)```  |
-| 15  | WriteQuadlet    | Y      | ```ret = fw.WriteQuadlet(bid, 0x03, 0x2233)``` |
-| 16  | WriteQuadletBroadcast    | Y      | ```ret = fw.WriteQuadletBroadcast(0x03, 0x3344)```  |
+| 15  | WriteQuadlet    | Y      | ```ret = fw.WriteQuadlet(bid, 0x03, 0x44)``` |
+| 16  | WriteQuadletBroadcast    | Y      | ```ret = fw.WriteQuadletBroadcast(0xffffff000003, 0x55)```  |
 | 17  | ReadBlock       | TODO      |   |
-| 18  | WriteBlock      | TODO   |   |
-| 19  | WriteBlockBroadcast      | TODO   |   |
+| 18  | WriteBlock      | Y   | ```fw.WriteBlock(bid, 0x1000, [0x11, 0x22, 0x33])```  |
+| 19  | WriteBlockBroadcast      | Y   | ```fw.WriteBlockBroadcast(0xffffff001000, [0x11, 0x22, 0x33])```  |
 | 20  | PromDelay      | Y   | ```fw.PromDelay()``` |
 | 21  | StopCycleStartPacket      | Y   | ```fw.StopCycleStartPacket()```  |
 

@@ -6,31 +6,31 @@
 
 ## FirewirePort 
 
-| No. | Methods         | Status | Python  |
-|-----|-----------------|--------|---|
-| 1   | Constructor     | Y      | ```fw = amp1394.FirewirePort(0)``` |
-| 1   | NumberOfUsers   | Y      | ```nuser = fw.NumberOfUsers()``` |
-| 1   | GetNumOfNodes   | Y      | ```nnodes = fw.GetNumOfNodes()``` |
-| 2   | GetNode2Board   | N      | N/A  |
-| 3   | Reset           | Y      | ```fw.Reset()``` |
-| 4   | IsOK            | Y      | ```ok = fw.IsOK()```  |
-| 5   | AddBoard        | Y      | ```ret = fw.AddBoard(board)```  |
-| 6   | RemoveBoard     | Y      | ```ret = fw.RemoveBoard(bid)``` |
-| 7   | GetBoard        | Y      | ```board = fw.GetBoard(bid)```  |
-| 8   | GetNodeId           | Y      | ```nid = fw.GetNodeId(bid)```  |
-| 9   | GetFirmwareVersion  | Y      | ```fver = fw.GetFirmwareVersion(bid)```  |
-| 10  | ReadAllBoards  | Y      | ```ret = fw.ReadAllBoards()``` |
-| 11  | ReadAllBoardsBroadcast  | Y      | ```ret = fw.ReadAllBoardsBroadcast()``` |
-| 12  | WriteAllBoards  | Y      |  ```ret = fw.WriteAllBoards()``` |
-| 13  | WriteAllBoardsBroadcast  | Y      | ```ret = fw.WriteAllBoardsBroadcast()```  |
-| 14  | ReadQuadlet     | Y      | ```ret, val = fw.ReadQuadlet(bid, 0x03)```  |
-| 15  | WriteQuadlet    | Y      | ```ret = fw.WriteQuadlet(bid, 0x03, 0x44)``` |
-| 16  | WriteQuadletBroadcast    | Y      | ```fw.WriteQuadletBroadcast(0x03, 0x55)```  |
-| 17  | ReadBlock       | Y      | ```fw.ReadBlock(bid, addr, numOfQuad)```  |
-| 18  | WriteBlock      | Y   | ```fw.WriteBlock(bid, 0x1000, [0x11, 0x22, 0x33])```  |
-| 19  | WriteBlockBroadcast      | Y   | ```fw.WriteBlockBroadcast(0x1000, [0x11, 0x22])```  |
-| 20  | PromDelay      | Y   | ```fw.PromDelay()``` |
-| 21  | StopCycleStartPacket      | Y   | ```fw.StopCycleStartPacket()```  |
+| No. | Methods         | FW     | Eth    | Python  |
+|-----|-----------------|--------|--------|---|
+| 1   | Constructor     | Y      | Y      | ```fw = amp1394.FirewirePort(0)``` |
+| 1   | NumberOfUsers   | Y      | Y      | ```nuser = fw.NumberOfUsers()``` |
+| 1   | GetNumOfNodes   | Y      | Y      | ```nnodes = fw.GetNumOfNodes()``` |
+| 2   | GetNode2Board   | N      | N      | N/A  |
+| 3   | Reset           | Y      | N      | ```fw.Reset()``` |
+| 4   | IsOK            | Y      | N      | ```ok = fw.IsOK()```  |
+| 5   | AddBoard        | Y      | Y      | ```ret = fw.AddBoard(board)```  |
+| 6   | RemoveBoard     | Y      | Y      | ```ret = fw.RemoveBoard(bid)``` |
+| 7   | GetBoard        | Y      | Y      | ```board = fw.GetBoard(bid)```  |
+| 8   | GetNodeId           | Y      | Y      | ```nid = fw.GetNodeId(bid)```  |
+| 9   | GetFirmwareVersion  | Y      | Y      | ```fver = fw.GetFirmwareVersion(bid)```  |
+| 10  | ReadAllBoards  | Y      | Y      | ```ret = fw.ReadAllBoards()``` |
+| 11  | ReadAllBoardsBroadcast  | Y      | Y      | ```ret = fw.ReadAllBoardsBroadcast()``` |
+| 12  | WriteAllBoards  | Y      | Y      |  ```ret = fw.WriteAllBoards()``` |
+| 13  | WriteAllBoardsBroadcast  | Y      | Y      | ```ret = fw.WriteAllBoardsBroadcast()```  |
+| 14  | ReadQuadlet     | Y      | Y      | ```ret, val = fw.ReadQuadlet(bid, 0x03)```  |
+| 15  | WriteQuadlet    | Y      | Y      | ```ret = fw.WriteQuadlet(bid, 0x03, 0x44)``` |
+| 16  | WriteQuadletBroadcast    | Y      | Y      | ```fw.WriteQuadletBroadcast(0x03, 0x55)```  |
+| 17  | ReadBlock       | Y      | Y      | ```fw.ReadBlock(bid, addr, numOfQuad)```  |
+| 18  | WriteBlock      | Y   | Y      | ```fw.WriteBlock(bid, 0x1000, [0x11, 0x22])```  |
+| 19  | WriteBlockBroadcast      | Y   | Y      | ```fw.WriteBlockBroadcast(0x1000, [0x11, 0x22])```  |
+| 20  | PromDelay      | Y   | Y      | ```fw.PromDelay()``` |
+| 21  | StopCycleStartPacket | Y   | Y      | ```fw.StopCycleStartPacket()```  |
 
 **NOTE**
 ```

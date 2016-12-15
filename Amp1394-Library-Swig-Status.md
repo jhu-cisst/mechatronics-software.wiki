@@ -25,24 +25,12 @@
 | 13  | WriteAllBoardsBroadcast  | Y      | ```ret = fw.WriteAllBoardsBroadcast()```  |
 | 14  | ReadQuadlet     | Y      | ```ret, val = fw.ReadQuadlet(bid, 0x03)```  |
 | 15  | WriteQuadlet    | Y      | ```ret = fw.WriteQuadlet(bid, 0x03, 0x44)``` |
-| 16  | WriteQuadletBroadcast    | Y      | ```ret = fw.WriteQuadletBroadcast(0xffffff000003, 0x55)```  |
+| 16  | WriteQuadletBroadcast    | Y      | ```fw.WriteQuadletBroadcast(0x03, 0x55)```  |
 | 17  | ReadBlock       | TODO      |   |
 | 18  | WriteBlock      | Y   | ```fw.WriteBlock(bid, 0x1000, [0x11, 0x22, 0x33])```  |
-| 19  | WriteBlockBroadcast      | Y   | ```fw.WriteBlockBroadcast(0xffffff001000, [0x11, 0x22, 0x33])```  |
+| 19  | WriteBlockBroadcast      | Y   | ```fw.WriteBlockBroadcast(0x1000, [0x11, 0x22])```  |
 | 20  | PromDelay      | Y   | ```fw.PromDelay()``` |
 | 21  | StopCycleStartPacket      | Y   | ```fw.StopCycleStartPacket()```  |
-
-
-```python
-# write quadlet 
-ret = fw.WriteQuadlet(3, 0x03, 0x8888)
-
-# read quadlet 
-ret, val = fw.ReadQuadlet(3, 0x03)
-
-# get firmware versoin
-fver = fw.GetFirmwareVersion(bid)
-```
 
 
 ## AmpIO Wrapper

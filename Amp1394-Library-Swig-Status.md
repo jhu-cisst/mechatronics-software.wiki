@@ -26,12 +26,22 @@
 | 14  | ReadQuadlet     | Y      | ```ret, val = fw.ReadQuadlet(bid, 0x03)```  |
 | 15  | WriteQuadlet    | Y      | ```ret = fw.WriteQuadlet(bid, 0x03, 0x44)``` |
 | 16  | WriteQuadletBroadcast    | Y      | ```fw.WriteQuadletBroadcast(0x03, 0x55)```  |
-| 17  | ReadBlock       | TODO      |   |
+| 17  | ReadBlock       | Y      | ```fw.ReadBlock(bid, addr, numOfQuad)```  |
 | 18  | WriteBlock      | Y   | ```fw.WriteBlock(bid, 0x1000, [0x11, 0x22, 0x33])```  |
 | 19  | WriteBlockBroadcast      | Y   | ```fw.WriteBlockBroadcast(0x1000, [0x11, 0x22])```  |
 | 20  | PromDelay      | Y   | ```fw.PromDelay()``` |
 | 21  | StopCycleStartPacket      | Y   | ```fw.StopCycleStartPacket()```  |
 
+**NOTE**
+```
+# ReadBlock interface takes number of quadlets as input
+bid = 0
+fw.ReadBlock(bid, 0x1000, 3)
+# returns:
+# [True, array([285212672, 570425344, 855638016], dtype=uint32)]
+
+
+```
 
 ## AmpIO Wrapper
 

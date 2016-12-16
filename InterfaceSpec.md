@@ -64,7 +64,8 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 5 | Quadrature Encoder Data Register |
 | | 6 | Encoder Period Data Register (DT) |
 | | 7 | Encoder Frequency Data Register (DP) |
-| | 8-15 | Unused |
+| | 8 | Digital OUT High/Low period |
+| | 9-15 | Unused |
 | 5-8 | X | Reserved for 8-axis systems | Reserved for 8-axis systems |
 | 12 (1100) | X | Reserved for PROM | Reserved for PROM |
 

@@ -26,7 +26,7 @@
 	- [5.1 About](#51-about)
 	- [5.2 Sending Commands](#52-sending-commands)
 	- [5.3 Block Read & Write](#53-block-read-&-write)
-- [6 Ethernet KSZ8851](#6-ethernet-ksz8851-fpga1394-rev-14-or-higher)
+- [6 Ethernet KSZ8851](#6-ethernet-ksz8851-fpga1394-rev-15+)
 	- [6.1 Format](#61-format)
 	- [6.2 Examples](#62-examples)
 - [Reference](#reference)

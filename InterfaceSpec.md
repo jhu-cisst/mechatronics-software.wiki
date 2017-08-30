@@ -349,7 +349,7 @@ Example: Set Axis 3 motor current to +254 mA
 
 
 ### 4.13 Watchdog 
-A 16-bit watchdog is built in each FPGA board. Watchdog counter will be reset when a write packet is received. When a watchdog timeout occurs, all four amplifiers will be disabled. The maximum watchdog period is 340 ms. If the watchdog period is set to 0x0000, then the watchdog will be disabled. The watchdog period can be read and write via quadlet read/write command. 
+A 16-bit watchdog is available on each FPGA board. The watchdog counter will be reset when a write packet is received. When a watchdog timeout occurs, all four amplifiers are disabled and the Watchdog Timeout bit (23) is set in the status register. One bit in the watchdog counter corresponds to about 5.2 us, for a maximum watchdog period of about 340 ms. If the watchdog period is set to 0x0000, then the watchdog will be disabled. The watchdog period can be read and written via quadlet read/write commands. Starting with Firmware Rev 6, the watchdog timeout bit is cleared by any write command that requests board power to be enabled and/or any amplifier to be enabled, regardless of whether the command is successful. In prior versions of firmware, this bit was cleared by any write to the board.
 
 ```sh
  Example 1: Write watchdog period to 0x1FFF (About 42 ms)

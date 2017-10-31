@@ -37,7 +37,7 @@ The FPGA1394 QLA controller board can be connected to individual motors via a br
 The current software is written in C/C++ and uses the libraw1394 library under Linux. See http://www.dennedy.org/libraw1394/ for libraw1394 documentation. 
 
 ## 3.0 Install Ubuntu
-(Jan 30, 2014) We recommend Ubuntu 12.04 LTS, which is a long term support version. 
+(October 30, 2017) We recommend Ubuntu 16.04 LTS, which is a long term support version.  For ROS, we recommend Kinetic.
 
 ## 3.1  Install libraw1394 on Ubuntu 
 You can use Synaptic to install packages or the command line.

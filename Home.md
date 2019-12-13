@@ -1,5 +1,9 @@
 ## About
-This is a git clone of https://trac.lcsr.jhu.edu/mechatronics firmware. See http://jhu-cisst.github.io/mechatronics/ for details. The FPGA_QLA project includes firmware written in Verilog. 
+This repository contains the low-level software interface to the FPGA boards, via Firewire and Ethernet.
+
+## Links
+* [Open source mechatronics](https://jhu-cisst.github.io/mechatronics)
+* [FPGA Firmware](https://github.com/jhu-cisst/mechatronics-firmware)
 
 ## List of branches
 * **master**: master branch 
@@ -10,14 +14,6 @@ This is a git clone of https://trac.lcsr.jhu.edu/mechatronics firmware. See http
 * [Interface Specification (IEEE-1394 packet formats)](wiki/InterfaceSpec)
 * [Low-level Software API](wiki/Low-Level-Software-API)
 * [Low-level Example Programs](wiki/Example-Programs)
-* [Software Release Notes](wiki/Release-Note)
+* [Software Release Notes](/jhu-cisst/mechatronics-software/CHANGELOG.md)
 
-## Software Compatibility Matrix
 
-|         |  F Rev 1.0 - 3.0  | F Rev 4.0 | 
-|-------- |:------------|:-----------|
-|**S Rev 1.0** |   YES       |  NO        |
-| **S Master**  |   YES       |  YES       |
-NOTE: 
-* S - Software  
-* F - Firmware

@@ -14,6 +14,6 @@ This repository contains the low-level software interface to the FPGA boards, vi
 * [Interface Specification (IEEE-1394 packet formats)](wiki/InterfaceSpec)
 * [Low-level Software API](wiki/Low-Level-Software-API)
 * [Low-level Example Programs](wiki/Example-Programs)
-* [Software Release Notes](/jhu-cisst/mechatronics-software/CHANGELOG.md)
+* [Software Release Notes](../blob/master/CHANGELOG.md)
 
 

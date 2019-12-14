@@ -7,7 +7,9 @@ This repository contains the low-level software interface to the FPGA boards, vi
 
 ## List of branches
 * **master**: master branch 
-* **broadcast**: code to support broadcast write
+* **devel**: primary development branch
+* **feature-udp**: support UDP communication over Ethernet
+* **multi-channel-refactor**: improvements to block read packet (e.g., for encoder velocity data)
 
 ## Documentation
 * [Development Environment](wiki/Development-Environment)

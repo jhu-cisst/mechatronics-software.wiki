@@ -84,7 +84,7 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 9 | PROM result | N/A |
 | | 10 | [Digital inputs (and output state)](#register-10-digital-inputoutput-value)             ||
 | | 11 | Unused |  |
-| | 12 | Ethernet (KSZ8851) I/O result | Ethernet (KSZ8851) I/O control |
+| | 12 | [Ethernet (KSZ8851) I/O result](#register-12-ksz8851-ethernet) | [Ethernet (KSZ8851) I/O control](#register-12-ksz8851-ethernet) |
 | | 13 | One-wire (Dallas) interface result | One-wire (Dallas) interface control |
 | | 14 | Unused | |
 | | 15 | DEBUG Register | DEBUG Register |

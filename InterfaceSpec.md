@@ -28,6 +28,7 @@
 	- [Offset 4: Encoder Preload](#offset-4-encoder-preload)
 	- [Offset 5: Encoder Counts](#offset-5-encoder-counts)
 	- [Encoder Velocity](#encoder-velocity)
+	- [Offset 8: Digital Output Control](#offset-8-digital-output-control)
 - [6. PROM 25AA128 (QLA)](#6-prom-25aa128-qla)
 	- [6.1 About](#61-about)
 	- [6.2 Sending Commands](#62-sending-commands)
@@ -96,7 +97,7 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 5 | [Quadrature Encoder Data](#offset-5-encoder-counts) |
 | | 6 | Encoder Period Data Register (DT) |
 | | 7 | Encoder Frequency Data Register (DP) |
-| | 8 | Digital OUT High/Low period |
+| | 8 | [Digital OUT High/Low period](#offset-0-digital-output-control) |
 | | 9-15 | Unused |
 
 
@@ -456,6 +457,43 @@ Example 2: Read velocity (DP) for Axis 3 using quadlet read
  ~@: ./quad1394 37
     0xFFFFFFF
 ```
+
+### Offset 8: Digital Output Control
+
+For Firmware Version 5+, this writes the DOUT control register to set the digital output mode
+(e.g., PWM, one-shot (pulse), general out). The modes are as follows:
+
+| Mode              |  Setting                 |
+|------------------ |------------------------- |
+| General DOUT      | high_time = low_time = 0 |
+| Pulse high for DT | high_time = DT, low_time = 0 |
+| Pulse low for DT  | high_time = 0, low_time = DT |
+| PWM mode          | high_time = DTH, low_time = DTL (period = DTH+DTL) |
+
+Counts are specified relative to the FPGA sysclk, which is 49.152 MHz.
+Thus, 1 count is approximately 20 nsec. The maximum 16-bit unsigned value, 65535, corresponds to
+about 1.33 msec.
+
+Because the digital outputs are inverted in hardware, the convention is that the most significant
+16-bits specify the low time and the least significant 16-bits specify the high time.
+
+Note that regardless of the mode, writing to the digital output (DOUT, Global Register 6)
+will cause it to change to the new value. It will also reset the timer. For example, if we set
+the control register to pulse high for 100 clocks, but then set DOUT to 1 after 50 clocks, it will
+stay high for a total of 150 clocks. Writing to the control register also resets the time, so the
+same behavior would occur if we write to the control register after 50 clocks (assuming we do not
+also change the high_time).
+
+For the one-shot modes, writing the digital output control will cause the digital output to
+transition to the inactive state. For example, setting high_time to 1000 and low_time to 0 will have no effect
+on the digital output if it is already low. If the digital output is high, then the above command
+will cause the digital output to remain high for 1000 counts and then transition low and remain low.
+Subsequently, setting the digital output high (via writing to Global Register 6) will cause the digital
+output to transition high, remain there for 1000 counts, and then transition low (i.e., a positive pulse
+of 1000 counts duration).
+
+For the PWM mode (high time and low time both non-zero), writing to this register will immediately
+start PWM mode.
 
 ## 6. PROM 25AA128 (QLA)
 ### 6.1 About

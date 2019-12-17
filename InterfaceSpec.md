@@ -1,7 +1,7 @@
 **Table of Contents**  *generated with [DocToc](http://doctoc.herokuapp.com/)*
 
-- [1. Overview](#1--overview)
-- [2. Quadlet Transfer](#2--quadlet-transfer)
+- [1. Overview](#1-overview)
+- [2. Quadlet Transfer](#2-quadlet-transfer)
 - [3. Block Transfer](#3-block-transfer)
 	- [3.1 Block Read Packet Format](#31-block-read-packet-format)
 	- [3.2 Block Write Packet Format](#32-block-write-packet-format)

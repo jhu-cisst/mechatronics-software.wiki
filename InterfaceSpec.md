@@ -40,7 +40,7 @@ Firewire defines a 48-bit address field, but the FPGA uses only the lowest 16 bi
 
 | `ADDR`          | Bits 15-12 | Description                |
 |:----------------|:----------:|:---------------------------|
-| `ADDR_MAIN`     | 0000 (0)   | Board and device registers |
+| `ADDR_MAIN`     | 0000 (0)   | Board and device (channel) registers |
 | `ADDR_HUB`      | 0001 (1)   | Hub address space (for broadcast read) |
 | `ADDR_PROM`     | 0010 (2)   | FPGA PROM address space |
 | `ADDR_PROM_QLA` | 0011 (3)   | QLA PROM address space |
@@ -65,7 +65,7 @@ Following are details for some of the sub-addresses:
 All of the I/O resources are directly accessible by software via quadlet transfers, with the desired device specified by an appropriate value in the address field of the packet header. In all cases, the FPGA checks the destination ID field in the packet header and only acts if the value matches the local node ID, which is automatically assigned by the physical layer. Furthermore, it only acts if the specified transaction code is supported. Otherwise packets are considered inapplicable to the node and are silently ignored. When active, the FPGA reads data from or writes data to intermediate buffers.
 
 The address field for quadlet transfers is interpreted as follows: bits 7-4 address a channel, while bits 0-4 address a device on that channel. The address map is listed in Table 1. One detail of note is that channel devices begin at channel address 1, as channel address 0 specifies the global I/O module, whose address map is also shown in the table.
-Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface specification has been defined to accommodate up to 16 channels. Detailed description of each register is available below.
+Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface specification has been defined to accommodate up to 15 channels. Detailed description of each register is available below.
 
 |  Bits 7-4  | Bits 3-0 | Description (Read) | Description (Write) |
 |--------  |:------------|:-----------|:-------------|

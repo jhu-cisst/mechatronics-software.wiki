@@ -19,6 +19,7 @@
 	- [Register 5: Temperature](#register-5-temperature)
 	- [Register 7: Firmware Version](#register-7-firmware-version)
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
+	- [Register 12: KSZ8851 (Ethernet)](#register-12-ksz8851-ethernet)
 - [5. Channel Register (Offset) Descriptions](#5-channel-register-offset-descriptions)
 	- [Offset 0: ADC Motor Current and Analog Input](#offset-0-adc-feedback)
 		- [Motor Current Feedback](#motor-current-feedback)
@@ -31,9 +32,6 @@
 	- [6.1 About](#61-about)
 	- [6.2 Sending Commands](#62-sending-commands)
 	- [6.3 Block Read & Write](#63-block-read--write)
-- [7. Ethernet KSZ8851](#7-ethernet-ksz8851-fpga1394-rev-15)
-	- [7.1 Format](#71-format)
-	- [7.2 Examples](#72-examples)
 - [Reference](#reference)
 - [Navigation](#navigation)
 
@@ -91,7 +89,7 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 14 | Unused | |
 | | 15 | DEBUG Register | DEBUG Register |
 | 1-4 (Channel Select) | 0 | [ADC Data Register](#offset-0-adc-feedback) | |
-| | 1 | [DAC Control](#offset-1-dac-motor-currents) | [DAC Control Register](#offset-1-dac-motor-currents) |
+| | 1 | [DAC Control](#offset-1-dac-motor-currents) | [DAC Control](#offset-1-dac-motor-currents) |
 | | 2 | Unused |
 | | 3 | Unused |
 | | 4 | [Quadrature Encoder Preload](#offset-4-encoder-preload) |
@@ -327,6 +325,36 @@ Read current digital input/output from address 0x0A. Note this data is also avai
 |   7-4  | Positive Limit |
 |   3-0  | Home Limit|
 
+### Register 12: KSZ8851 (Ethernet)
+ 
+KSZ8851 is a 10/100 Mbps Ethernet controller chip that exists on FPGA V2.0+. The FireWire interface can be used to access the KSZ8851 chip, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
+
+Write to the FPGA register located at 0x0C (12) to issue a Read/Write to an Ethernet chip register. Then, read back the result from 0x0C. 
+
+| Bits    | Description |
+|----------  |:------------|
+|  31-28     |  0 Reserved |
+|  27        |  DMA        |
+|  26        |  Reset      |
+|  25        |  R/W Read(0) or Write(1) |
+|  24        |  W/B Word(1) or Byte(0)  |
+|  23-16     |  8-bit address           |
+|  15-0      |  16-bit data             |
+
+Example: Read KSZ8851 Chip ID (CID)
+
+```sh
+# 1 Quadlet write to select KSZ8851 Chip ID and Enable Register (0xC0)
+./quad1394 0x0C 0x01C00000
+
+# 2 Read the result   
+./quad1394 0x0C
+
+# Returns 0xA01C8872
+# Last 16-bits 0x8872 are the returned register value
+# (Upper 16 bits are status/debug information)
+```
+
 ## 5. Channel Register (Offset) Descriptions
 
 ### Offset 0: ADC Feedback
@@ -510,36 +538,6 @@ AmpIO_UInt8 rdata;
 Board.PromReadByte25AA128(addr, rdata);
 ```
 
-## 7. Ethernet KSZ8851 (FPGA1394 Rev 1.5+)
-KSZ8851 is a 10/100 Mbps Ethernet controller chip that exists on FPGA V2.0+. Here we document using the FireWire interface to access the KSZ8851 chip, including chip register read and write.
-
-### 7.1 Format 
-Write to the FPGA register located at 0x0C (12) to issue a Read/Write to an Ethernet chip register. Then, read back the result from 0x0C. 
-
-| Bits    | Description |
-|----------  |:------------|
-|  31-28     |  0 Reserved |
-|  27        |  DMA        |
-|  26        |  Reset      |
-|  25        |  R/W Read(0) or Write(1) |
-|  24        |  W/B Word(1) or Byte(0)  |
-|  23-16     |  8-bit address           |
-|  15-0      |  16-bit data             |
-
-### 7.2 Examples 
-
-```sh
-# 1 Quadlet write to select KSZ8851 Chip ID and Enable Register (0xC0)
-./quad1394 0x0C 0x01C00000
-
-# 2 Read the result   
-./quad1394 0x0C
-
-# Returns 0xA01C8872
-# Last 16-bits 0x8872 are the returned register value
-# (Upper 16 bits are status/debug information)
-```
- 
 ## Reference 
 Firewire System Architecture Second Edition IEEE 1394a
 

@@ -1,12 +1,12 @@
 **Table of Contents**  *generated with [DocToc](http://doctoc.herokuapp.com/)*
 
-- [1 Overview](#1--overview)
-- [2 Quadlet Transfer](#2--quadlet-transfer)
-- [3 Block Transfer](#3-block-transfer)
+- [1. Overview](#1--overview)
+- [2. Quadlet Transfer](#2--quadlet-transfer)
+- [3. Block Transfer](#3-block-transfer)
 	- [3.1 Block Read Packet Format](#31-block-read-packet-format)
 	- [3.2 Block Write Packet Format](#32-block-write-packet-format)
 	- [3.3 Timestamp](#33-timestamp)
-- [4 Global Register Descriptions](#4-global-register-descriptions)
+- [4. Global Register Descriptions](#4-global-register-descriptions)
 	- [Register 0: Status (Read)](#register-0-status-read)
 		- [Rotary Switch](#rotary-switch)
 	- [Register 0: Status (Write)](#register-0-status-write)
@@ -19,7 +19,7 @@
 	- [Register 5: Temperature](#register-5-temperature)
 	- [Register 7: Firmware Version](#register-7-firmware-version)
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
-- [5 Channel Register (Offset) Descriptions](#5-channel-register-offset-descriptions)
+- [5. Channel Register (Offset) Descriptions](#5-channel-register-offset-descriptions)
 	- [Offset 0: ADC Motor Current and Analog Input](#offset-0-adc-feedback)
 		- [Motor Current Feedback](#motor-current-feedback)
 		- [Analog (e.g., Potentiometer) Feedback](#analog-eg-potentiometer-feedback)
@@ -27,17 +27,17 @@
 	- [Offset 4: Encoder Preload](#offset-4-encoder-preload)
 	- [Offset 5: Encoder Counts](#offset-5-encoder-counts)
 	- [Encoder Velocity](#encoder-velocity)
-- [6 PROM 25AA128 (QLA)](#6-prom-25aa128-qla)
+- [6. PROM 25AA128 (QLA)](#6-prom-25aa128-qla)
 	- [6.1 About](#61-about)
 	- [6.2 Sending Commands](#62-sending-commands)
-	- [6.3 Block Read & Write](#63-block-read-&-write)
-- [7 Ethernet KSZ8851](#7-ethernet-ksz8851-fpga1394-rev-15)
+	- [6.3 Block Read & Write](#63-block-read--write)
+- [7. Ethernet KSZ8851](#7-ethernet-ksz8851-fpga1394-rev-15)
 	- [7.1 Format](#71-format)
 	- [7.2 Examples](#72-examples)
 - [Reference](#reference)
 - [Navigation](#navigation)
 
-## 1  Overview 
+## 1. Overview 
 The FPGA interface is based on the IEEE-1394 (Firewire) protocol, which
 supports two types of data transfer: Quadlet Transfer and Block Transfer. For quadlet transfers, a quadlet packet with address field is sent to the FGPA and the FGPA will either send the requested data back for the read case or have the write request executed. The quadlet transfer is often used for debugging or initialization of the FPGA connection. Because only one 32-bit register of the specified channel can be read or written, the quadlet transfer is not appropriate for reading and sending data in the robot servo control thread for performance reasons. In contrast, the block transfer supports reads and writes to a few key registers for all channels at one time.
 
@@ -66,7 +66,7 @@ Following are details for some of the sub-addresses:
 |:--------------- |:-----------:|:----------------:|:------------|
 | `ADDR_PROM` (2) | Reserved    | quad_addr (0-63) | Quadlet address |
 
-## 2  Quadlet Transfer
+## 2. Quadlet Transfer
 All of the I/O resources are directly accessible by software via quadlet transfers, with the desired device specified by an appropriate value in the address field of the packet header. In all cases, the FPGA checks the destination ID field in the packet header and only acts if the value matches the local node ID, which is automatically assigned by the physical layer. Furthermore, it only acts if the specified transaction code is supported. Otherwise packets are considered inapplicable to the node and are silently ignored. When active, the FPGA reads data from or writes data to intermediate buffers.
 
 The address field for quadlet transfers is interpreted as follows: bits 7-4 address a channel, while bits 0-4 address a device on that channel. The address map is listed in the table below. One detail of note is that channel devices begin at channel address 1, as channel address 0 specifies the global I/O module, whose address map is also shown in the table.
@@ -102,7 +102,7 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 9-15 | Unused |
 
 
-## 3 Block Transfer
+## 3. Block Transfer
 The devices involved in block reads and writes are fixed according to their positions in the data block. Also, only certain devices are accessible through block transfers, i.e. those necessary for real-time operation. The following tables depict the respective packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware is meant to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written.
 
 Please note that the N is chosen to be 4, but can be changed to support other hardware. The block read data should have 4N+4 quadlets and the block write data should have N+1 quadlets. More information about how the FPGA estimates the motor velocity from the encoder feedback is provided in [Encoder Velocity](#encoder-velocity).
@@ -154,7 +154,7 @@ A 32-bit counter records the time interval between each block read in counts (cl
 
 In this sample block read, the timestamp field is 0x01492252, which is 0.439 seconds.
 
-## 4 Global Register Descriptions
+## 4. Global Register Descriptions
 
 ### Register 0: Status (Read) 
 This 32-bit status register provides motor and board status information. The
@@ -327,7 +327,7 @@ Read current digital input/output from address 0x0A. Note this data is also avai
 |   7-4  | Positive Limit |
 |   3-0  | Home Limit|
 
-## 5 Channel Register (Offset) Descriptions
+## 5. Channel Register (Offset) Descriptions
 
 ### Offset 0: ADC Feedback
 
@@ -429,7 +429,7 @@ Example 2: Read velocity (DP) for Axis 3 using quadlet read
     0xFFFFFFF
 ```
 
-## 6 PROM 25AA128 (QLA)
+## 6. PROM 25AA128 (QLA)
 ### 6.1 About
 The 25AA128 is a 128 kb PROM installed on the QLA with a page size of 64 bytes. It supports a list of standard commands: 
 
@@ -510,7 +510,7 @@ AmpIO_UInt8 rdata;
 Board.PromReadByte25AA128(addr, rdata);
 ```
 
-## 7 Ethernet KSZ8851 (FPGA1394 Rev 1.5+)
+## 7. Ethernet KSZ8851 (FPGA1394 Rev 1.5+)
 KSZ8851 is a 10/100 Mbps Ethernet controller chip that exists on FPGA V2.0+. Here we document using the FireWire interface to access the KSZ8851 chip, including chip register read and write.
 
 ### 7.1 Format 

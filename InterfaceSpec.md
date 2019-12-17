@@ -33,13 +33,39 @@
 - [Navigation](#navigation)
 
 ## 1  Overview 
-The FPGA supports two types of data transfer: Quadlet Transfer and Block Transfer. For quadlet transfers, a quadlet packet with address field is sent to the FGPA and the FGPA will either send the requested data back for the read case or have the write request executed. The quadlet transfer is often used for debugging or initialization of the FPGA connection. Because only one 32-bit register of the specified channel can be read or written, the quadlet transfer is not appropriate for reading and sending data in the robot servo control thread for performance reasons. In contrast, the block transfer supports reads and writes to a few key registers for all channels at one time. 
+The FPGA interface is based on the IEEE-1394 (Firewire) protocol, which
+supports two types of data transfer: Quadlet Transfer and Block Transfer. For quadlet transfers, a quadlet packet with address field is sent to the FGPA and the FGPA will either send the requested data back for the read case or have the write request executed. The quadlet transfer is often used for debugging or initialization of the FPGA connection. Because only one 32-bit register of the specified channel can be read or written, the quadlet transfer is not appropriate for reading and sending data in the robot servo control thread for performance reasons. In contrast, the block transfer supports reads and writes to a few key registers for all channels at one time.
+
+Firewire defines a 48-bit address field, but the FPGA uses only the lowest 16 bits, with the most significant 4 bits (15-12) defining a sub-address space as follows (for Firmware Rev 4+):
+
+| `ADDR`          | Bits 15-12 | Description                |
+|:----------------|:----------:|:---------------------------|
+| `ADDR_MAIN`     | 0000 (0)   | Board and device registers |
+| `ADDR_HUB`      | 0001 (1)   | Hub address space (for broadcast read) |
+| `ADDR_PROM`     | 0010 (2)   | FPGA PROM address space |
+| `ADDR_PROM_QLA` | 0011 (3)   | QLA PROM address space |
+| `ADDR_ETH`      | 0100 (4)   | Ethernet debug address space (Rev 6+) |
+| `ADDR_FW`       | 0101 (5)   | Firewire debug address space (Rev 6+) |
+| `ADDR_DS`       | 0110 (6)   | Dallas 1-wire memory (dV instrument) (Rev 7+) |
+
+Older versions of Firmware are no longer supported. Prior to Rev 4, the FPGA PROM address space was indicated by setting bits 7:6 to 11.
+
+Following are details for some of the sub-addresses:
+
+|  Bits 15-12     | Bits 11-8   | Bits 7-4  | Bits 3-0 | Description | 
+|:--------------  |:-----------:|:---------:|:--------:|-------------|
+| `ADDR_MAIN` (0) |  Reserved   | 0000 (0)  | REG    | Global (board) registers |
+| `ADDR_MAIN` (0) |  Reserved   | CHAN (1-15) | OFF | Channel-specific registers |
+
+| Bits 15-12      | Bits 11-6   | Bits 5-0         | Description |
+|:--------------- |:-----------:|:----------------:|:------------|
+| `ADDR_PROM` (2) | Reserved    | quad_addr (0-63) | Quadlet address |
 
 ## 2  Quadlet Transfer
 All of the I/O resources are directly accessible by software via quadlet transfers, with the desired device specified by an appropriate value in the address field of the packet header. In all cases, the FPGA checks the destination ID field in the packet header and only acts if the value matches the local node ID, which is automatically assigned by the physical layer. Furthermore, it only acts if the specified transaction code is supported. Otherwise packets are considered inapplicable to the node and are silently ignored. When active, the FPGA reads data from or writes data to intermediate buffers.
 
 The address field for quadlet transfers is interpreted as follows: bits 7-4 address a channel, while bits 0-4 address a device on that channel. The address map is listed in Table 1. One detail of note is that channel devices begin at channel address 1, as channel address 0 specifies the global I/O module, whose address map is also shown in the table.
-Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface specification has been defined to accommodate up to 8 channels. Detailed description of each register is available below.
+Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface specification has been defined to accommodate up to 16 channels. Detailed description of each register is available below.
 
 |  Bits 7-4  | Bits 3-0 | Description (Read) | Description (Write) |
 |--------  |:------------|:-----------|:-------------|
@@ -69,8 +95,6 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 7 | Encoder Frequency Data Register (DP) |
 | | 8 | Digital OUT High/Low period |
 | | 9-15 | Unused |
-| 5-8 | X | Reserved for 8-axis systems | Reserved for 8-axis systems |
-| 12 (1100) | X | Reserved for PROM | Reserved for PROM |
 
          Table 1: Device map of quadlet transaction address field
 
@@ -208,7 +232,7 @@ One relay is built in each QLA boards as a safety feature, which can be controll
     0x514C4131
 ```
 
-Quadlet read from 0x04 will return FPGA_QLA hardware version. Right now the hardware verison is 1, so the return value 0x514C4131 = "QLA1" (ASCII). 
+Quadlet read from 0x04 will return FPGA_QLA hardware version. Right now the hardware version is 1, so the return value 0x514C4131 = "QLA1" (ASCII). 
 
 
 ### 4.4 Firmware Version 
@@ -218,7 +242,7 @@ Quadlet read from 0x04 will return FPGA_QLA hardware version. Right now the hard
     0x00000001
 ```
 
-Quadlet read from 0x07 will return the FPGA_QLA firmware version. Right now the firmware version is 1.
+Quadlet read from 0x07 will return the FPGA_QLA firmware version.
 
 
 ### 4.5 Temperature

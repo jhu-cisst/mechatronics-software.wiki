@@ -12,15 +12,17 @@
 	- [Register 0: Status (Write)](#register-0-status-write)
 		- [Enable / Disable Motor Power](#enable--disable-motor-power)
 		- [Enable / Disable RELAY](#enable--disable-relay)
-	- [Register 1: Physical Layer Chip Control](#registers-1--2-physical-layer-chip-read-and-write)
-	- [Register 2: Physical Layer Chip Data](#registers-1--2-physical-layer-chip-read-and-write)
+	- [Register 1: Physical Layer Chip Control](#registers-1-2-physical-layer-chip-read-and-write)
+	- [Register 2: Physical Layer Chip Data](#registers-1-2-physical-layer-chip-read-and-write)
   	- [Register 3: Watchdog](#register-3-watchdog)
 	- [Register 4: Hardware Version](#register-4-hardware-version)
 	- [Register 5: Temperature](#register-5-temperature)
 	- [Register 7: Firmware Version](#register-7-firmware-version)
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
-- [5 Channel Register (Offset) Descriptions](#5-channel-register-descriptions)
+- [5 Channel Register (Offset) Descriptions](#5-channel-register-offset-descriptions)
 	- [Offset 0: ADC Motor Current and Analog Input](#offset-0-adc-feedback)
+		- [Motor Current Feedback](#motor-current-feedback)
+		- [Analog (e.g., Potentiometer) Feedback](#analog-eg-potentiometer-feedback)
 	- [Offset 1: DAC Motor Currents](#offset-1-dac-motor-currents)
 	- [Offset 4: Encoder Preload](#offset-4-encoder-preload)
 	- [Offset 5: Encoder Counts](#offset-5-encoder-counts)
@@ -73,8 +75,8 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 |  Bits 7-4  | Bits 3-0 | Description (Read) | Description (Write) |
 |--------  |:------------|:-----------|:-------------|
 | 0 (Global Register) |  0  | [Status](#register-0-status-read) | [Power and relay control](#register-0-status-write) |
-| | 1 | [IEEE 1394 PHY Control Register](#registers-1--2-physical-layer-chip-read-and-write) | [IEEE 1394 PHY Control Register](#registers-1--2-physical-layer-chip-read-and-write)|
-| | 2 | [IEEE 1394 PHY Data Register](#registers-1--2-physical-layer-chip-read-and-write) | [IEEE 1394 PHY Data Register](#registers-1--2-physical-layer-chip-read-and-write) |
+| | 1 | [IEEE 1394 PHY Control Register](#registers-1-2-physical-layer-chip-read-and-write) | [IEEE 1394 PHY Control Register](#registers-1-2-physical-layer-chip-read-and-write)|
+| | 2 | [IEEE 1394 PHY Data Register](#registers-1-2-physical-layer-chip-read-and-write) | [IEEE 1394 PHY Data Register](#registers-1-2-physical-layer-chip-read-and-write) |
 | | 3 | [Watchdog Timeout Period](#register-3-watchdog) | [Watchdog Timeout Period](#register-3-watchdog) |
 | | 4 | [FPGA Hardware Version](#register-4-hardware-version) |                   |
 | | 5 | [Amplifier Temperature](#register-5-temperature) |

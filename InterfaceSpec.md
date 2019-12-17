@@ -1,8 +1,8 @@
 **Table of Contents**  *generated with [DocToc](http://doctoc.herokuapp.com/)*
 
 - [1. Overview](#1-overview)
-- [2. Quadlet Transfer](#2-quadlet-transfer)
-- [3. Block Transfer](#3-block-transfer)
+- [2. Quadlet Transfers](#2-quadlet-transfers)
+- [3. Block Transfers](#3-block-transfers)
 	- [3.1 Block Read Packet Format](#31-block-read-packet-format)
 	- [3.2 Block Write Packet Format](#32-block-write-packet-format)
 	- [3.3 Timestamp](#33-timestamp)
@@ -42,30 +42,31 @@ supports two types of data transfer: Quadlet Transfer and Block Transfer. For qu
 
 Firewire defines a 48-bit address field, but the FPGA uses only the lowest 16 bits, with the most significant 4 bits (15-12) defining a sub-address space as follows (for Firmware Rev 4+):
 
-| `ADDR`          | Bits 15-12 | Description                |
-|:----------------|:----------:|:---------------------------|
-| `ADDR_MAIN`     | 0000 (0)   | Board and device (channel) registers |
-| `ADDR_HUB`      | 0001 (1)   | Hub address space (for broadcast read) |
-| `ADDR_PROM`     | 0010 (2)   | FPGA PROM address space |
-| `ADDR_PROM_QLA` | 0011 (3)   | QLA PROM address space |
-| `ADDR_ETH`      | 0100 (4)   | Ethernet debug address space (Rev 6+) |
-| `ADDR_FW`       | 0101 (5)   | Firewire debug address space (Rev 6+) |
-| `ADDR_DS`       | 0110 (6)   | Dallas 1-wire memory (dV instrument) (Rev 7+) |
+| `ADDR`          | Bits 15-12 | Description (Quadlet I/O)  | Description (Block I/O) |
+|:----------------|:----------:|:---------------------------|:------------------------|
+| `ADDR_MAIN`     | 0000 (0)   | Board and device (channel) registers | Real-Time Block |
+| `ADDR_HUB`      | 0001 (1)   |                            | Broadcast Transfers |
+| `ADDR_PROM`     | 0010 (2)   |                            | FPGA PROM address space |
+| `ADDR_PROM_QLA` | 0011 (3)   |                            | QLA PROM address space |
+| `ADDR_ETH`      | 0100 (4)   |                            | Ethernet debug address space (Rev 6+) |
+| `ADDR_FW`       | 0101 (5)   |                            | Firewire debug address space (Rev 6+) |
+| `ADDR_DS`       | 0110 (6)   |                            | Dallas 1-wire memory (dV instrument) (Rev 7+) |
 
 Older versions of Firmware are no longer supported. Prior to Rev 4, the FPGA PROM address space was indicated by setting bits 7:6 to 11.
 
 Following are details for some of the sub-addresses:
 
-|  Bits 15-12     | Bits 11-8   | Bits 7-4  | Bits 3-0 | Description | 
-|:--------------  |:-----------:|:---------:|:--------:|-------------|
-| `ADDR_MAIN` (0) |  Reserved   | 0000 (0)  | REG    | Global (board) registers |
-| `ADDR_MAIN` (0) |  Reserved   | CHAN (1-15) | OFF | Channel-specific registers |
+|  Bits 15-12     | Bits 11-8   | Bits 7-4    | Bits 3-0 | Description | 
+|:--------------  |:-----------:|:-----------:|:--------:|-------------|
+| `ADDR_MAIN` (0) |  Reserved   | 0000 (0)    | REG    | Global (board) registers |
+| `ADDR_MAIN` (0) |  Reserved   | CHAN (1-15) | OFF    | Channel-specific registers |
 
 | Bits 15-12      | Bits 11-6   | Bits 5-0         | Description |
 |:--------------- |:-----------:|:----------------:|:------------|
 | `ADDR_PROM` (2) | Reserved    | quad_addr (0-63) | Quadlet address |
 
-## 2. Quadlet Transfer
+## 2. Quadlet Transfers
+
 All of the I/O resources are directly accessible by software via quadlet transfers, with the desired device specified by an appropriate value in the address field of the packet header. In all cases, the FPGA checks the destination ID field in the packet header and only acts if the value matches the local node ID, which is automatically assigned by the physical layer. Furthermore, it only acts if the specified transaction code is supported. Otherwise packets are considered inapplicable to the node and are silently ignored. When active, the FPGA reads data from or writes data to intermediate buffers.
 
 The address field for quadlet transfers is interpreted as follows: bits 7-4 address a channel, while bits 0-4 address a device on that channel. The address map is listed in the table below. One detail of note is that channel devices begin at channel address 1, as channel address 0 specifies the global I/O module, whose address map is also shown in the table.
@@ -101,10 +102,15 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 9-15 | Unused |
 
 
-## 3. Block Transfer
-The devices involved in block reads and writes are fixed according to their positions in the data block. Also, only certain devices are accessible through block transfers, i.e. those necessary for real-time operation. The following tables depict the respective packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware is meant to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written.
+## 3. Block Transfers
 
-Please note that the N is chosen to be 4, but can be changed to support other hardware. The block read data should have 4N+4 quadlets and the block write data should have N+1 quadlets. More information about how the FPGA estimates the motor velocity from the encoder feedback is provided in [Encoder Velocity](#encoder-velocity).
+This section documents the Real-Time Block Transfers that are used for motor control. The Control PC obtains feedback data by performing [Block Read](#31-block-read-packet-format), computes the control signals (motor currents) and then performs a [Block Write](#32-block-write-packet-format). The Real-Time Block Transfers are performed by writing to `ADDR_MAIN` (0). Note that only bits 15-12 must be set to 0 (the FPGA firmware ignores bits 11-0), but by convention an address of 0 should be used.
+
+The following tables depict the block read and write packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware is meant to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written.
+
+Please note that the N is chosen to be 4, but can be changed to support other hardware. The block read data should have 4N+4 quadlets and the block write data should have N quadlets (the PC software allocates N+1, but only sends a block of size N, as explained below). More information about how the FPGA estimates the motor velocity from the encoder feedback is provided in [Encoder Velocity](#encoder-velocity).
+
+Block reads/writes are also performed for other purposes, such as reading/writing the FPGA PROM, QLA PROM, and Dallas 1-wire memory, which are described elsewhere.
 
 ### 3.1 Block Read Packet Format
 

@@ -17,6 +17,7 @@
   	- [Register 3: Watchdog](#register-3-watchdog)
 	- [Register 4: Hardware Version](#register-4-hardware-version)
 	- [Register 5: Temperature](#register-5-temperature)
+	- [Register 6: Digital Output](#register-6-digital-output)
 	- [Register 7: Firmware Version](#register-7-firmware-version)
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
 	- [Register 12: KSZ8851 (Ethernet)](#register-12-ksz8851-ethernet)
@@ -80,7 +81,7 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 3 | [Watchdog Timeout Period](#register-3-watchdog) | [Watchdog Timeout Period](#register-3-watchdog) |
 | | 4 | [FPGA Hardware Version](#register-4-hardware-version) |                   |
 | | 5 | [Amplifier Temperature](#register-5-temperature) |
-| | 6 | DOUT (digital output) status| DOUT (digital output) |
+| | 6 | [DOUT (digital output) status](#register-6-digital-output) | [DOUT (digital output)](#register-6-digital-output) |
 | | 7 | [FPGA Firmware Version](#register-7-firmware-version) | |
 | | 8 | PROM status | N/A |
 | | 9 | PROM result | N/A |
@@ -303,6 +304,29 @@ Example: Quadlet temperature read, T1 = 0x3F/2 = 31.5 deg  T2 = 0x3D/2 = 30.5 de
  ~@: ./quad1394 5
     0x003D3F
 ```
+### Register 6: Digital Output
+
+A quadlet write to address 0x06 will change the state of the digital outputs that are specified by the associated mask bit. The 32-bit value is interpreted as follows:
+
+| Bits 31-16 | Bits 15-8 | Bits 7-0 |
+|------------|-----------|----------|
+| Unused     | Mask      | Value    |
+
+It is necessary to set the Mask bit to 1 to be able to set the corresponding digital output to the specified Value.
+Because the QLA has 4 digital outputs, Mask bits 15-12 and Value bits 7-4 are not currently used.
+
+Reading from address 0x06 returns the current values of the digital outputs (there are no mask bits).
+
+Example 1: Set DOUT1 to 1
+```sh
+~@: ./quad1394 6 0011
+```
+
+Example 2: Set DOUT2 to 0
+```sh
+~@: ./quad1394 6 0020
+```
+
 ### Register 7: Firmware Version 
 
 ```sh

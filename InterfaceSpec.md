@@ -20,6 +20,7 @@
 	- [Register 6: Digital Output](#register-6-digital-output)
 	- [Register 7: Firmware Version](#register-7-firmware-version)
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
+	- [Register 11: IP address](#register-11-ip-address)
 	- [Register 12: KSZ8851 (Ethernet)](#register-12-ksz8851-ethernet)
 - [5. Channel Register (Offset) Descriptions](#5-channel-register-offset-descriptions)
 	- [Offset 0: ADC Motor Current and Analog Input](#offset-0-adc-feedback)
@@ -86,7 +87,7 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 8 | PROM status | N/A |
 | | 9 | PROM result | N/A |
 | | 10 | [Digital inputs (and output state)](#register-10-digital-inputoutput-value)             ||
-| | 11 | Unused |  |
+| | 11 | [IP Address](#register-11-ip-address) | [IP Address](#register-11-ip-address) |
 | | 12 | [Ethernet (KSZ8851) I/O result](#register-12-ksz8851-ethernet) | [Ethernet (KSZ8851) I/O control](#register-12-ksz8851-ethernet) |
 | | 13 | One-wire (Dallas) interface result | One-wire (Dallas) interface control |
 | | 14 | Unused | |
@@ -356,9 +357,13 @@ Read current digital input/output from address 0x0A. Note this data is also avai
 |   7-4  | Positive Limit |
 |   3-0  | Home Limit|
 
+### Register 11: IP Address
+
+For Firmware Rev 7+, the Ethernet IP address (as a 32-bit number) can be set by writing to address 0x0B (11) and the current IP address can be obtained by reading address 0x0B (11). On power-up, the FPGA initializes the IP address to 0xffffffff.
+
 ### Register 12: KSZ8851 (Ethernet)
  
-KSZ8851 is a 10/100 Mbps Ethernet controller chip that exists on FPGA V2.0+. The FireWire interface can be used to access the KSZ8851 chip, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
+KSZ8851 is a 10/100 Mbps Ethernet controller chip that exists on FPGA V2.0+. For Firmware Rev 5+, the FireWire interface can be used to access the KSZ8851 chip, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
 
 Write to the FPGA register located at 0x0C (12) to issue a Read/Write to an Ethernet chip register. Then, read back the result from 0x0C. 
 

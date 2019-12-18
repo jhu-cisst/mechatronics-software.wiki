@@ -78,7 +78,7 @@ Following are details for the sub-addresses:
 | `ADDR_PROM_QLA` (3) | 0000        | 0000      | 0000      | Quadlet write to command register |
 | `ADDR_PROM_QLA` (3) | 0000        | 0000      | 0001      | Quadlet read of PROM status       |
 | `ADDR_PROM_QLA` (3) | 0000        | 0000      | 0010      | Quadlet read of PROM result       |
-| `ADDR_PROM_QLA` (3) | 0001        | 0000      | quad_addr (0-15) | Address for block read or write |
+| `ADDR_PROM_QLA` (3) | 0001        | 0000      | quad_addr<br>(0-15) | Address for block read or write |
 
 | Bits 15-12      | Bits 11-8   | Bit 7  | Bits 6-0  | Description |
 |:--------------- |:-----------:|:------:|----------:|:------------|
@@ -87,8 +87,7 @@ Following are details for the sub-addresses:
 
 | Bits 15-12          | Bits 11-7   | Bits 6-0          | Description     |
 |:------------------- |:-----------:|:-----------------:|:----------------|
-| `ADDR_FW` (5)       | Reserved    | quad_addr (0-127) | Addresses Firewire packet received via Firewire |
-|                     |             |                   | (only implemented in debug firmware) |
+| `ADDR_FW` (5)       | Reserved    | quad_addr <br> (0-127) | Addresses Firewire packet received via Firewire<br>(only implemented in debug firmware) |
 
 | Bits 15-12          | Bits 11-6   | Bits 5-0         | Description     |
 |:------------------- |:-----------:|:----------------:|:----------------|

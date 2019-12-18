@@ -58,16 +58,41 @@ Firewire defines a 48-bit address field, but the FPGA uses only the lowest 16 bi
 
 Older versions of Firmware are no longer supported. Prior to Rev 4, the FPGA PROM address space was indicated by setting bits 7:6 to 11.
 
-Following are details for some of the sub-addresses:
+Following are details for the sub-addresses:
 
 |  Bits 15-12     | Bits 11-8   | Bits 7-4    | Bits 3-0 | Description | 
 |:--------------  |:-----------:|:-----------:|:--------:|-------------|
 | `ADDR_MAIN` (0) |  Reserved   | 0000 (0)    | REG    | Global (board) registers |
 | `ADDR_MAIN` (0) |  Reserved   | CHAN (1-15) | OFF    | Channel-specific registers |
 
-| Bits 15-12      | Bits 11-6   | Bits 5-0         | Description |
-|:--------------- |:-----------:|:----------------:|:------------|
-| `ADDR_PROM` (2) | Reserved    | quad_addr (0-63) | Quadlet address |
+| Bits 15-12      | Bits 11-9   | Bits 8-5  | Bits 4-0   | Description |
+|:--------------- |:-----------:|:---------:|:----------:|:------------|
+| `ADDR_HUB` (1)  | Reserved    | BoardNum  |  ReadBlock | Addresses array of [Block Read](#31-block-read-packet-format) data for each board |
+ 
+| Bits 15-12          | Bits 11-6   | Bits 5-0         | Description     |
+|:------------------- |:-----------:|:----------------:|:----------------|
+| `ADDR_PROM` (2)     | Reserved    | quad_addr (0-63) | Address for block read or write |
+
+| Bits 15-12          | Bits 11-8   | Bits 7-4  | Bits 3-0  | Description     |
+|:------------------- |:-----------:|:---------:|:---------:|:----------------|
+| `ADDR_PROM_QLA` (3) | 0000        | 0000      | 0000      | Quadlet write to command register |
+| `ADDR_PROM_QLA` (3) | 0000        | 0000      | 0001      | Quadlet read of PROM status       |
+| `ADDR_PROM_QLA` (3) | 0000        | 0000      | 0010      | Quadlet read of PROM result       |
+| `ADDR_PROM_QLA` (3) | 0001        | 0000      | quad_addr (0-15) | Address for block read or write |
+
+| Bits 15-12      | Bits 11-8   | Bit 7  | Bits 6-0  | Description |
+|:--------------- |:-----------:|:------:|----------:|:------------|
+| `ADDR_ETH` (4)  | Reserved    |   0    | quad_addr (0-127)    | Addresses Firewire packet received via Ethernet |
+| `ADDR_ETH` (4)  | Reserved    |   1    | 0,0,quad_addr (0-31) | Addresses Ethernet debug data |
+
+| Bits 15-12          | Bits 11-7   | Bits 6-0          | Description     |
+|:------------------- |:-----------:|:-----------------:|:----------------|
+| `ADDR_FW` (5)       | Reserved    | quad_addr (0-127) | Addresses Firewire packet received via Firewire |
+|                     |             |                   | (only implemented in debug firmware) |
+
+| Bits 15-12          | Bits 11-6   | Bits 5-0         | Description     |
+|:------------------- |:-----------:|:----------------:|:----------------|
+| `ADDR_DS` (6)       | Reserved    | quad_addr (0-63) | Address for block read |
 
 ## 2. Quadlet Transfers
 
@@ -113,6 +138,8 @@ This section documents the Real-Time Block Transfers that are used for motor con
 The following tables depict the block read and write packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware is meant to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written.
 
 Please note that the N is chosen to be 4, but can be changed to support other hardware. The block read data should have 4N+4 quadlets and the block write data should have N quadlets (the PC software allocates N+1, but only sends a block of size N, as explained below). More information about how the FPGA estimates the motor velocity from the encoder feedback is provided in [Encoder Velocity](#encoder-velocity).
+
+The current implementation of the broadcast read/write protocol (PROTOCOL_BC_QRW) allocates 5 bits for each board in the Hub address space (`ADDR_HUB`) which limits the block read data size to 32 quadlets. 
 
 Block reads/writes are also performed for other purposes, such as reading/writing the FPGA PROM, QLA PROM, and Dallas 1-wire memory, which are described elsewhere.
 

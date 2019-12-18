@@ -19,6 +19,8 @@
 	- [Register 5: Temperature](#register-5-temperature)
 	- [Register 6: Digital Output](#register-6-digital-output)
 	- [Register 7: Firmware Version](#register-7-firmware-version)
+	- [Register 8: PROM status](#register-8-prom-status)
+	- [Register 9: PROM result](#register-9-prom-result)
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
 	- [Register 11: IP address](#register-11-ip-address)
 	- [Register 12: KSZ8851 (Ethernet)](#register-12-ksz8851-ethernet)
@@ -84,8 +86,8 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 5 | [Amplifier Temperature](#register-5-temperature) |
 | | 6 | [DOUT (digital output) status](#register-6-digital-output) | [DOUT (digital output)](#register-6-digital-output) |
 | | 7 | [FPGA Firmware Version](#register-7-firmware-version) | |
-| | 8 | PROM status | N/A |
-| | 9 | PROM result | N/A |
+| | 8 | [PROM status](#register-8-prom-status) | [PROM status](#register-8-prom-status) |
+| | 9 | [PROM result](#register-9-prom-result) | N/A |
 | | 10 | [Digital inputs (and output state)](#register-10-digital-inputoutput-value)             ||
 | | 11 | [IP Address](#register-11-ip-address) | [IP Address](#register-11-ip-address) |
 | | 12 | [Ethernet (KSZ8851) I/O result](#register-12-ksz8851-ethernet) | [Ethernet (KSZ8851) I/O control](#register-12-ksz8851-ethernet) |
@@ -336,6 +338,44 @@ Example 2: Set DOUT2 to 0
 ```
 
 Quadlet read from 0x07 will return the FPGA_QLA firmware version.
+
+### Register 8: PROM Status
+
+The FPGA board contains a M25P16 PROM that stores the Firmware. Memory after the firmware image can be used
+to store additional information. Currently, PROM address 001FFF00 is used to store the string "FPGA" followed
+by a space and the board serial number.
+
+When writing to this register, the 8 MSB are the command (see table below) and the 24 LSB are the PROM address.
+
+| Command | Description    |
+|:-------:|:---------------|
+|   00    | Idle (NOP)     |
+|   01    | Write Status Register |
+|   02    | Write          |
+|   03    | Read           |
+|   04    | Write Disable  |
+|   05    | Read Status Register |
+|   06    | Write Enable   |
+|   0B    | Fast Read Data (256 bytes) |
+|   9F    | Read Identification  |
+|   AB    | Wake (Release from Deep Power Down)  |
+|   B9    | Deep Power Down  |
+|   C7    | Block Erase      |
+|   D8    | Sector Erase     |
+|   FF    | Debug (see M25P16.v) |
+
+Reading from this register provides primarily debug data (see M25P16.v). Bits 2-0 are the state (000=IDLE) and Bit 3 indicates whether a block write is in progress. Thus, completion of a block write command can be determined by checking that the 4 LSB are 0.
+
+### Register 9: PROM Result
+
+Reading from register 0x09 returns the result of the last command sent to the M25P16 PROM:
+
+* For a PROM read, it returns the number of quadlets available (0-127). Currently, this should always be 64
+because the Firmware reads 256 bytes at a time from the PROM and stores it in FPGA memory (as 64 quadlets).
+Once the software confirms that bytes are available, a block read is performed to the `PROM_ADDR` sub-address.
+* For a PROM write, it returns the number of quadlets written (0-127).
+* For a Read Status Register command (05), it returns the contents of the 16-bit status register. Bit 0 is the Write In Progress (WIP) bit.
+* For a Read Identification command (9F), it returns the first 3 bytes of the Chip ID.
 
 ### Register 10: Digital Input/Output Value
 Read current digital input/output from address 0x0A. Note this data is also available in block transfer. The return value includes _v-fault_, _enc-a_, _enc-b_, _enc-i_, _dout_, _nlim_, _plim_, _home_ values as detailed in the following table. Note, high bit number always maps to high axis number. For example, data[3] is home for axis 4. 

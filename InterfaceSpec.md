@@ -82,8 +82,8 @@ Following are details for the sub-addresses:
 
 | Bits 15-12      | Bits 11-8   | Bit 7  | Bits 6-0  | Description |
 |:--------------- |:-----------:|:------:|----------:|:------------|
-| `ADDR_ETH` (4)  | Reserved    |   0    | quad_addr (0-127)    | Addresses Firewire packet received via Ethernet |
-| `ADDR_ETH` (4)  | Reserved    |   1    | 0,0,quad_addr (0-31) | Addresses Ethernet debug data |
+| `ADDR_ETH` (4)  | Reserved    |   0    | quad_addr<br> (0-127)    | Addresses Firewire packet received via Ethernet |
+| `ADDR_ETH` (4)  | Reserved    |   1    | 0,0,quad_addr<br> (0-31) | Addresses Ethernet debug data |
 
 | Bits 15-12          | Bits 11-7   | Bits 6-0          | Description     |
 |:------------------- |:-----------:|:-----------------:|:----------------|

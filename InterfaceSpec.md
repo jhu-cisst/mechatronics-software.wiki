@@ -373,7 +373,7 @@ Reading from register 0x09 returns the result of the last command sent to the M2
 * For a PROM read, it returns the number of quadlets available (0-127). Currently, this should always be 64
 because the Firmware reads 256 bytes at a time from the PROM and stores it in FPGA memory (as 64 quadlets).
 Once the software confirms that bytes are available, a block read is performed to the `PROM_ADDR` sub-address.
-* For a PROM write, it returns the number of quadlets written (0-127).
+* For a PROM write, it returns the number of quadlets written (0-127). Note that the first quadlet contains the Write command (02) and address, so to program 64 quadlets (256 bytes), it is necessary to send 65 quadlets.
 * For a Read Status Register command (05), it returns the contents of the 16-bit status register. Bit 0 is the Write In Progress (WIP) bit.
 * For a Read Identification command (9F), it returns the first 3 bytes of the Chip ID.
 

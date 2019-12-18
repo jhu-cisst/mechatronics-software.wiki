@@ -171,12 +171,12 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 
 ### 3.2 Block Write Packet Format
 
-|  Field                |
-|---------------------- |
-| [Motor Current 1](#offset-1-dac-motor-currents) |
-|    ...                |
-| [Motor Current N](#offset-1-dac-motor-currents) |
-| [Power / Relay Control](#register-0-status-write) (*) |
+| Quadlet (N=4) |  Field                |
+|:-------------:|---------------------- |
+|    0          | [Motor Current 1](#offset-1-dac-motor-currents) |
+|               |    ...                |
+|    3          | [Motor Current N](#offset-1-dac-motor-currents) |
+|    4          | [Power / Relay Control](#register-0-status-write) (*) |
 
 \* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command.
 

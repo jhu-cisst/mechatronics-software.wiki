@@ -19,8 +19,8 @@
 	- [Register 5: Temperature](#register-5-temperature)
 	- [Register 6: Digital Output](#register-6-digital-output)
 	- [Register 7: Firmware Version](#register-7-firmware-version)
-	- [Register 8: PROM status](#register-8-prom-status)
-	- [Register 9: PROM result](#register-9-prom-result)
+	- [Register 8: PROM Status/Command](#register-8-prom-statuscommand)
+	- [Register 9: PROM Result](#register-9-prom-result)
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
 	- [Register 11: IP address](#register-11-ip-address)
 	- [Register 12: KSZ8851 (Ethernet)](#register-12-ksz8851-ethernet)
@@ -86,8 +86,8 @@ Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface spe
 | | 5 | [Amplifier Temperature](#register-5-temperature) |
 | | 6 | [DOUT (digital output) status](#register-6-digital-output) | [DOUT (digital output)](#register-6-digital-output) |
 | | 7 | [FPGA Firmware Version](#register-7-firmware-version) | |
-| | 8 | [PROM status](#register-8-prom-status) | [PROM status](#register-8-prom-status) |
-| | 9 | [PROM result](#register-9-prom-result) | N/A |
+| | 8 | [PROM Status](#register-8-prom-statuscommand) | [PROM Command](#register-8-prom-statuscommand) |
+| | 9 | [PROM Result](#register-9-prom-result) | N/A |
 | | 10 | [Digital inputs (and output state)](#register-10-digital-inputoutput-value)             ||
 | | 11 | [IP Address](#register-11-ip-address) | [IP Address](#register-11-ip-address) |
 | | 12 | [Ethernet (KSZ8851) I/O result](#register-12-ksz8851-ethernet) | [Ethernet (KSZ8851) I/O control](#register-12-ksz8851-ethernet) |
@@ -339,13 +339,13 @@ Example 2: Set DOUT2 to 0
 
 Quadlet read from 0x07 will return the FPGA_QLA firmware version.
 
-### Register 8: PROM Status
+### Register 8: PROM Status/Command
 
 The FPGA board contains a M25P16 PROM that stores the Firmware. Memory after the firmware image can be used
 to store additional information. Currently, PROM address 001FFF00 is used to store the string "FPGA" followed
 by a space and the board serial number.
 
-When writing to this register, the 8 MSB are the command (see table below) and the 24 LSB are the PROM address.
+When writing to this register, the 8 MSB are the Command (see table below) and the 24 LSB are the PROM address.
 
 | Command | Description    |
 |:-------:|:---------------|
@@ -364,7 +364,7 @@ When writing to this register, the 8 MSB are the command (see table below) and t
 |   D8    | Sector Erase     |
 |   FF    | Debug (see M25P16.v) |
 
-Reading from this register provides primarily debug data (see M25P16.v). Bits 2-0 are the state (000=IDLE) and Bit 3 indicates whether a block write is in progress. Thus, completion of a block write command can be determined by checking that the 4 LSB are 0.
+Reading from this register provides the Status of the interface, which primarily consists of debug data (see M25P16.v). Bits 2-0 are the state (000=IDLE) and Bit 3 indicates whether a block write is in progress. Thus, completion of a block write command can be determined by checking that the 4 LSB are 0.
 
 ### Register 9: PROM Result
 

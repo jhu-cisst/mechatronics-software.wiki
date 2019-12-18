@@ -144,9 +144,9 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 
 ### 3.1 Block Read Packet Format
 
-| Quadlet<br>(N=4) |  Field (Rev 1-5)     | Field (Rev 6)           |  Field (Rev 7)             |
-|:-------:|------------------- --------|--------------------------- |--------------------------- |
-|   0     | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) |
+| Quadlet (N=4) |  Field (Rev 1-5)     | Field (Rev 6)           |  Field (Rev 7)             |
+|:-------:|---------------------------|--------------------------- |--------------------------- |
+|   0     | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) |
 |   1     | [Status](#register-0-status-read) | [Status](#register-0-status-read) | | [Status](#register-0-status-read) |
 |   2     | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) |
 |   3     | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) |

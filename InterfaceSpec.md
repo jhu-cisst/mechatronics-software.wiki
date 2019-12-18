@@ -144,24 +144,30 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 
 ### 3.1 Block Read Packet Format
 
-|  Field             |
-|------------------- |
-| [Timestamp](#33-timestamp) |
-| [Status](#register-0-status-read) |
-| [Digital I/O](#register-10-digital-inputoutput-value) |
-| [Temperature](#register-5-temperature) | 
-| [Pot / Cur 1](#offset-0-adc-feedback)  |
-|    ...             |
-| [Pot / Cur N](#offset-0-adc-feedback) |
-| [Encoder 1](#offset-5-encoder-counts) |
-|    ...             |
-| [Encoder N](#offset-5-encoder-counts) |
-| Encoder Vel (DT) 1 |
-|    ...             |
-| Encoder Vel (DT) N |
-| Encoder Vel (DP) 1 |
-|    ...             |
-| Encoder Vel (DP) N |
+| Quadlet<br>(N=4) |  Field (Rev 1-5)     | Field (Rev 6)           |  Field (Rev 7)             |
+|:-------:|------------------- --------|--------------------------- |--------------------------- |
+|   0     | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) |
+|   1     | [Status](#register-0-status-read) | [Status](#register-0-status-read) | | [Status](#register-0-status-read) |
+|   2     | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) |
+|   3     | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) |
+|   4     | [Pot / Cur 1](#offset-0-adc-feedback)  | [Pot / Cur 1](#offset-0-adc-feedback)  |  [Pot / Cur 1](#offset-0-adc-feedback)  |
+|         |    ...             |    ...             |    ...             |
+|   7     | [Pot / Cur N](#offset-0-adc-feedback) | [Pot / Cur N](#offset-0-adc-feedback) | [Pot / Cur N](#offset-0-adc-feedback) |
+|   8     | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) |
+|         |    ...             |    ...             |    ...             |
+|   11    | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) |
+|   12    | Encoder Vel (DT) 1 | Encoder Vel+Q (DT) 1 | Encoder Vel (DT) 1  |
+|         |    ...             |    ...               |    ...              |
+|   15    | Encoder Vel (DT) N | Encoder Vel+Q (DT) N | Encoder Vel (DT) N  |
+|   16    | Encoder Vel (DP) 1 | Encoder Qtrs (DT) 1  | Encoder Qtr1 (DT) 1 |
+|         |    ...             |    ...               |    ...              |
+|   19    | Encoder Vel (DP) N | Encoder Qtrs (DT) N  | Encoder Qtr1 (DT) N |
+|   20    |                    |                      | Encoder Qtr5 (DT) 1 |
+|         |                    |                      |    ...              |
+|   23    |                    |                      | Encoder Qtr5 (DT) N |
+|   24    |                    |                      | Encoder Run (DT) 1  |
+|         |                    |                      |    ...              |
+|   27    |                    |                      | Encoder Run (DT) N  |
 
 ### 3.2 Block Write Packet Format
 

@@ -618,15 +618,15 @@ Also to support block read and write, we extended the commands
 
 
 ### 6.2 Sending Commands 
-To send a command to the PROM, write data to 0x3000. See following examples: 
+To send a command to the PROM, write data to 0x3000. See the following examples: 
 ``` sh
-# Write Enable, high 8-bit is command
+# Write Enable, highest 8-bits is command
 ./quad1394 0x3000 0x06000000  
 
-# Write Disable, high 8-bit is command
+# Write Disable, highest 8-bits is command
 ./quad1394 0x3000 0x04000000  
 
-# Read Staus, high 8-bit is command
+# Read Status, highest 8-bits is command
 ./quad1394 0x3000 0x05000000    # send command
 ./quad1394 0x3002    # read result back 
 
@@ -644,20 +644,20 @@ To send a command to the PROM, write data to 0x3000. See following examples:
 ```
 
 ### 6.3 Block Read & Write
-A 16 quadlets (64 bytes) buffer is allocated in the FPGA and can be accessed at address 0x3100-0x310F. To program a block of data for example a page (64-byte) into the PROM, you need to do the following things: 
+A 16 quadlets (64 bytes) buffer is allocated in the FPGA and can be accessed at address 0x3100-0x310F. To program a block of data, for example a page (64-bytes), into the PROM, you need to do the following things: 
 
 ``` sh
 # 1 Block write data from the data   
 ./block1394 0x3100 16 0x0100 0x0200 ..... 0x1000 
 
 # 2 Trigger block write
-./quad1394 0x3100 0xFF0000F  # last 8-bit is NumOfQuad - 1
+./quad1394 0x3100 0xFF0000F  # last 8-bits is NumOfQuad - 1
 ```  
 
 To read a block of data from the PROM:  
 ```sh
 # 1 Trigger block read   
-./quad1394 0x3000 0xFE00000F  # last 8-bit is NumOfQuad - 1
+./quad1394 0x3000 0xFE00000F  # last 8-bits is NumOfQuad - 1
 
 # 2 Block read data from the data   
 ./block1394 0x3100 16

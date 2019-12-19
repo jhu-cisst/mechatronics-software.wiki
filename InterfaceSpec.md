@@ -31,12 +31,17 @@
 	- [Offset 1: DAC Motor Currents](#offset-1-dac-motor-currents)
 	- [Offset 4: Encoder Preload](#offset-4-encoder-preload)
 	- [Offset 5: Encoder Counts](#offset-5-encoder-counts)
-	- [Encoder Velocity](#encoder-velocity)
+	- [Offset 6: Encoder Velocity (DT)](#encoder-velocity-dt)
+	- [Offset 7: Encoder Velocity (DP) or Encoder Accel Q1](#encoder-velocity-dp-or-encoder-accel-q1)
 	- [Offset 8: Digital Output Control](#offset-8-digital-output-control)
-- [6. PROM 25AA128 (QLA)](#6-prom-25aa128-qla)
-	- [6.1 About](#61-about)
-	- [6.2 Sending Commands](#62-sending-commands)
-	- [6.3 Block Read & Write](#63-block-read--write)
+	- [Offset 9: Encoder Running Counter](#offset-9-encoder-running-counter)
+	- [Offset 10: Encoder Accel Q5](#offset-10-encoder-accel-q5)
+- [6. Encoder Velocity](#6-encoder-velocity)
+- [7. PROM 25AA128 (QLA)](#7-prom-25aa128-qla)
+	- [7.1 About](#71-about)
+	- [7.2 Sending Commands](#72-sending-commands)
+	- [7.3 Block Read & Write](#73-block-read--write)
+	- [7.4 Sample C++ Code ](#74-sample-c-code)
 - [Reference](#reference)
 - [Navigation](#navigation)
 
@@ -136,7 +141,7 @@ This section documents the Real-Time Block Transfers that are used for motor con
 
 The following tables depict the block read and write packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware is meant to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written.
 
-Please note that the N is chosen to be 4, but can be changed to support other hardware. The block read data should have 4N+4 quadlets and the block write data should have N quadlets (the PC software allocates N+1, but only sends a block of size N, as explained below). More information about how the FPGA estimates the motor velocity from the encoder feedback is provided in [Encoder Velocity](#encoder-velocity).
+Please note that the N is chosen to be 4, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7+) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7).
 
 The current implementation of the broadcast read/write protocol (PROTOCOL_BC_QRW) allocates 5 bits for each board in the Hub address space (`ADDR_HUB`) which limits the block read data size to 32 quadlets. 
 
@@ -156,18 +161,18 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 |   8     | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) |
 |         |    ...             |    ...             |    ...             |
 |   11    | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) |
-|   12    | Encoder Vel (DT) 1 | Encoder Vel+Q (DT) 1 | Encoder Vel (DT) 1  |
+|   12    | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1  |
 |         |    ...             |    ...               |    ...              |
-|   15    | Encoder Vel (DT) N | Encoder Vel+Q (DT) N | Encoder Vel (DT) N  |
-|   16    | Encoder Vel (DP) 1 | Encoder Qtrs (DT) 1  | Encoder Qtr1 (DT) 1 |
+|   12    | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N  |
+|   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Qtr1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1  | [Encoder Accel Qtr1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1 |
 |         |    ...             |    ...               |    ...              |
-|   19    | Encoder Vel (DP) N | Encoder Qtrs (DT) N  | Encoder Qtr1 (DT) N |
-|   20    |                    |                      | Encoder Qtr5 (DT) 1 |
+|   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Qtr1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Qtr1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N |
+|   20    |                    |                      | [Encoder Accel Qtr5](#offset-10-encoder-accel-q5) 1 |
 |         |                    |                      |    ...              |
-|   23    |                    |                      | Encoder Qtr5 (DT) N |
-|   24    |                    |                      | Encoder Run (DT) 1  |
+|   23    |                    |                      | [Encoder Accel Qtr5](#offset-10-encoder-accel-q5) N |
+|   24    |                    |                      | [Encoder Running Ctr (DT)](#offset-9-encoder-running-counter) 1  |
 |         |                    |                      |    ...              |
-|   27    |                    |                      | Encoder Run (DT) N  |
+|   27    |                    |                      | [Encoder Running Ctr (DT)](#offset-9-encoder-running-counter) N  |
 
 ### 3.2 Block Write Packet Format
 
@@ -547,23 +552,51 @@ Example: Read encoder counts for Axis 3 using quadlet read
     0x007FFFFF
 ```
 
-### Encoder Velocity 
+### Offset 6: Encoder Velocity (DT)
 
-The board has two built-in methods to compute velocity based on optical encoder inputs. Using hardware to compute velocity ensures a higher degree of accuracy as compared to difference formulas. Velocity Register 1 measures the time between transitions of the pulses (1/∆Time method, also called DT) and Velocity Register 2 gives an estimate of velocity in terms of encoder pulses in a given time interval (∆Position/∆Sample method, also called DP) . Each of these methods has limitations, however. The DT method works well at low encoder frequencies, but has poor resolution at high frequencies because the time between pulses is short. Conversely, the DP method works well at high frequencies, but has poor resolution at low frequencies because the number of pulses in a given time period is small. In terms of practical implementation, it is also important to consider that the DT method will overflow at very low encoder frequencies and the DP method will overflow at very high frequencies. The software can determine the most accurate velocity estimate at any given time using either method or by using a weighted sum of both estimates. 
+This register reports the time between transitions of consecutive encoder pulses of the same type (1/∆Time method, also called DT),
+which is inversely proportional to the encoder velocity. Because the time is measured between encoder pulses of the same type,
+this corresponds to 4 counts, so the velocity in counts/second is given by 4/DT.
+This register is present in all version of firmware, but there are
+some differences in the details (number of bits, whether signed or with a separate sign bit, how overflow is indicated,
+clock sampling frequency and resulting time resolution, and edges measured), as specified in the following table.
+Note that Firmware Versions 1-5 only measure the time between consecutive rising edges on encoder channel A (A-up to A-up), whereas
+Versions 6+ measure the time between all consecutive edges (i.e., A-up to A-up, A-down to A-down, B-up to B-up, B-down to B-down),
+so measurements are updated more frequently.
 
-Example 1: Read velocity (DT) for Axis 3 using quadlet read 
+| Parameter       | Version 1-5 | Version 6    | Version 7+  |
+|-----------------|-------------|--------------|-------------|
+| Bits            |     16      |    22        |    26       |
+| Sign            |   Signed    |  Bit 30      |  Bit 30     |
+| Overflow        |   0x8000    |  Bit 31      |  Bit 31     |
+| Clock Freq.     |   768 kHz   | 3.072 MHz    | 49.152 MHz  |
+| Resolution      |  ~1.3 usec  | ~0.3255 usec |  ~20.3 nsec |
+| Edges           |    A-up     |    All       |    All      |
+
+Also, in Firmware Version 6, the upper 12 bits of this register contained the upper 12 bits of the most recent quarter cycle period (Q1),
+which was moved to the [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) register.
+
+See the [Encoder Velocity](#6-encoder-velocity) section for more information.
+
+Example: Read velocity (DT) for Axis 3 using quadlet read
 
 ``` sh
  ~@: ./quad1394 36
     0xFFFFFFF
 ```
 
-Example 2: Read velocity (DP) for Axis 3 using quadlet read 
+### Offset 7: Encoder Velocity (DP) or Encoder Accel Q1
 
-```sh
- ~@: ./quad1394 37
-    0xFFFFFFF
-```
+For Firmware Versions 1-5, this register reports the number of encoder pulses in a given time interval (∆Position/∆Sample method, also called DP).
+But, this measurement was never used by the higher-level software so has been replaced by a different value.
+
+For Firmware Version 6, this register contains most of the quarter cycle period data necessary to estimate acceleration. Specifically,
+bits 29-22 contain the lower 8 bits of the most recent quarter cycle period (Q1; the upper 12 bits are in the
+[Encoder Velocity (DT)](#offset-6-encoder-velocity-dt) register) and the lower 20 bits contain the previous quarter cycle period (Q5).
+
+For Firmware Version 7+, this register contains only the 24 bits of the current quarter cycle period (Q1).
+
+See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 
 ### Offset 8: Digital Output Control
 
@@ -602,8 +635,58 @@ of 1000 counts duration).
 For the PWM mode (high time and low time both non-zero), writing to this register will immediately
 start PWM mode.
 
-## 6. PROM 25AA128 (QLA)
-### 6.1 About
+### Offset 9: Encoder Running Counter
+
+Starting with Firmware Version 7, this register contains the value of the running counter,
+which provides the amount of time that has elapsed since the last measured encoder period.
+
+See the [Encoder Velocity](#6-encoder-velocity) section for more information.
+
+### Offset 10: Encoder Accel Q5
+
+Starting with Firmware Version 7, this register provides the previous quarter cycle period (Q5) as a 24-bit number.
+
+See the [Encoder Velocity](#6-encoder-velocity) section for more information.
+
+## 6. Encoder Velocity
+
+There are two basic methods to measure velocity using an incremental encoder: (1) measure the time between consecutive encoder edges (DT method), and
+(2) measure the number of encoder counts within a fixed time period. There are also many variations that combine these methods.
+Each of these methods has limitations, however. The DT method works well at low encoder frequencies, but has poor resolution at high frequencies because the time between pulses is short. Conversely, the DP method works well at high frequencies, but has poor resolution at low frequencies because the number of pulses in a given time period is small. In terms of practical implementation, it is also important to consider that the DT method will overflow at very low encoder frequencies and the DP method will overflow at very high frequencies.
+
+All versions of firmware provide a measurement using the DT method, although implementation details differ, as described in
+[Encoder Velocity (DT)](#offset-6-encoder-velocity-dt). Early versions of the firmware (up to Version 5) also provided a measurement
+of the number of encoder counts within a fixed time period, as described in [Encoder Velocity (DP)](#offset-7-encoder-velocity-dp),
+but this was never used by the higher-level software and has been removed.
+
+One issue for the velocity estimation method is that the reported velocity was actually measured when the last encoder edge occurred,
+and thus there can be significant time delay in the measurement, especially for low-resolution encoders. Starting with Firmware Version 6,
+a solution was implemented to compensate for this delay by also estimating the acceleration and updating the velocity based on the
+acceleration over the estimated time delay. Details of the method are provided in the following paper:
+
+J.Y. Wu, Z. Chen, A. Deguet, P. Kazanzides, "FPGA-Based Velocity Estimation for Control of Robots with Low-Resolution Encoders", _IEEE/RSJ Intl. Conf. on Intelligent Robots and Systems (IROS)_, pp. 6384-6389, Oct. 2018.
+
+Essentially, there are two sources of delay: (1) the measured velocity can be assumed to have occurred at the midpoint (in time) between the
+two encoder edges, and (2) the time that has elaspsed since the last encoder edge. If `S` is the last measured period, `T` is the time
+since the last edge, and `a` is the estimated acceleration, the velocity can be estimated by:
+
+```
+V = 4/S + a (S/2 + T)
+```
+
+Firmware Versions 1-5 provide no method for measuring acceleration and thus the velocity is based on the first term above.
+Firmware Version 6 provides quarter-cycle periods to estimate the acceleration, but does not provide the elapsed time (T),
+so the above equation is used with T=0. Firmware Version 7+ provides all necessary information for the above equation.
+
+For Firmware Version 6+, the acceleration is estimated from the backward difference between the two most recent
+full-cycle velocity measurements.
+This is equivalent to the difference between the most recent quarter-cycle period (Q1) and the
+quarter-cycle period that occurred four cycles earlier (Q5).
+Note that a full-cycle measurement is from one encoder edge to the next edge of the same type, whereas a quarter-cycle
+measurement is from one encoder edge to the next encoder edge. Details are provided in the above paper.
+
+## 7. PROM 25AA128 (QLA)
+### 7.1 About
 The 25AA128 is a 128 kb PROM installed on the QLA with a page size of 64 bytes. It supports a list of standard commands: 
 
 | Command    | Description |
@@ -623,7 +706,7 @@ Also to support block read and write, we extended the commands
 |  8'hFF     |  Write block  |
 
 
-### 6.2 Sending Commands 
+### 7.2 Sending Commands
 To send a command to the PROM, write data to 0x3000. See the following examples: 
 ``` sh
 # Write Enable, highest 8-bits is command
@@ -649,7 +732,7 @@ To send a command to the PROM, write data to 0x3000. See the following examples:
 
 ```
 
-### 6.3 Block Read & Write
+### 7.3 Block Read & Write
 A 16 quadlets (64 bytes) buffer is allocated in the FPGA and can be accessed at address 0x3100-0x310F. To program a block of data, for example a page (64-bytes), into the PROM, you need to do the following things: 
 
 ``` sh
@@ -669,7 +752,7 @@ To read a block of data from the PROM:
 ./block1394 0x3100 16
 ```  
 
-### 6.4 Sample C++ Code 
+### 7.4 Sample C++ Code
 ```cpp
 // Address
 AmpIO_UInt16 addr = 0x0000;

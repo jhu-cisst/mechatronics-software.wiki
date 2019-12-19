@@ -31,8 +31,8 @@
 	- [Offset 1: DAC Motor Currents](#offset-1-dac-motor-currents)
 	- [Offset 4: Encoder Preload](#offset-4-encoder-preload)
 	- [Offset 5: Encoder Counts](#offset-5-encoder-counts)
-	- [Offset 6: Encoder Velocity (DT)](#encoder-velocity-dt)
-	- [Offset 7: Encoder Velocity (DP) or Encoder Accel Q1](#encoder-velocity-dp-or-encoder-accel-q1)
+	- [Offset 6: Encoder Velocity (DT)](#offset-6-encoder-velocity-dt)
+	- [Offset 7: Encoder Velocity (DP) or Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)
 	- [Offset 8: Digital Output Control](#offset-8-digital-output-control)
 	- [Offset 9: Encoder Running Counter](#offset-9-encoder-running-counter)
 	- [Offset 10: Encoder Accel Q5](#offset-10-encoder-accel-q5)
@@ -164,12 +164,12 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 |   12    | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1  |
 |         |    ...             |    ...               |    ...              |
 |   12    | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N  |
-|   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Qtr1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1  | [Encoder Accel Qtr1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1 |
+|   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1 |
 |         |    ...             |    ...               |    ...              |
-|   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Qtr1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Qtr1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N |
-|   20    |                    |                      | [Encoder Accel Qtr5](#offset-10-encoder-accel-q5) 1 |
+|   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N |
+|   20    |                    |                      | [Encoder Accel Q5](#offset-10-encoder-accel-q5) 1 |
 |         |                    |                      |    ...              |
-|   23    |                    |                      | [Encoder Accel Qtr5](#offset-10-encoder-accel-q5) N |
+|   23    |                    |                      | [Encoder Accel Q5](#offset-10-encoder-accel-q5) N |
 |   24    |                    |                      | [Encoder Running Ctr (DT)](#offset-9-encoder-running-counter) 1  |
 |         |                    |                      |    ...              |
 |   27    |                    |                      | [Encoder Running Ctr (DT)](#offset-9-encoder-running-counter) N  |

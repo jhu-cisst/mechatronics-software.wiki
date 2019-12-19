@@ -560,21 +560,20 @@ this corresponds to 4 counts, so the velocity in counts/second is given by 4/DT.
 This register is present in all version of firmware, but there are
 some differences in the details (number of bits, whether signed or with a separate sign bit, how overflow is indicated,
 clock sampling frequency and resulting time resolution, and edges measured), as specified in the following table.
-Note that Firmware Versions 1-5 only measure the time between consecutive rising edges on encoder channel A (A-up to A-up), whereas
-Versions 6+ measure the time between all consecutive edges (i.e., A-up to A-up, A-down to A-down, B-up to B-up, B-down to B-down),
-so measurements are updated more frequently.
+In addition, Firmware Versions 1-3 only measure the time between consecutive rising edges on encoder channel B (B-up to B-up), whereas
+Versions 4+ measure the time between all consecutive edges (i.e., A-up to A-up, A-down to A-down, B-up to B-up, B-down to B-down),
+so measurements are updated more frequently (however, implementations prior to Version 6 are not well tested).
 
 | Parameter       | Version 1-5 | Version 6    | Version 7+  |
-|-----------------|-------------|--------------|-------------|
+|-----------------|------------:|-------------:|------------:|
 | Bits            |     16      |    22        |    26       |
 | Sign            |   Signed    |  Bit 30      |  Bit 30     |
 | Overflow        |   0x8000    |  Bit 31      |  Bit 31     |
 | Clock Freq.     |   768 kHz   | 3.072 MHz    | 49.152 MHz  |
 | Resolution      |  ~1.3 usec  | ~0.3255 usec |  ~20.3 nsec |
-| Edges           |    A-up     |    All       |    All      |
 
 Also, in Firmware Version 6, the upper 12 bits of this register contained the upper 12 bits of the most recent quarter cycle period (Q1),
-which was moved to the [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) register.
+which was moved to the [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) register starting in Firmware Version 7.
 
 See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 
@@ -594,7 +593,7 @@ For Firmware Version 6, this register contains most of the quarter cycle period 
 bits 29-22 contain the lower 8 bits of the most recent quarter cycle period (Q1; the upper 12 bits are in the
 [Encoder Velocity (DT)](#offset-6-encoder-velocity-dt) register) and the lower 20 bits contain the previous quarter cycle period (Q5).
 
-For Firmware Version 7+, this register contains only the 24 bits of the current quarter cycle period (Q1).
+For Firmware Version 7+, this register contains only the 24 bits of the current quarter cycle period (Q1) and the previous quarter cycle period (Q5) is available in [Encoder Accel Q5](#offset-10-encoder-accel-q5).
 
 See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 

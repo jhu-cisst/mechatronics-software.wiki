@@ -170,9 +170,9 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 |   20    |                    |                      | [Encoder Accel Q5](#offset-10-encoder-accel-q5) 1 |
 |         |                    |                      |    ...              |
 |   23    |                    |                      | [Encoder Accel Q5](#offset-10-encoder-accel-q5) N |
-|   24    |                    |                      | [Encoder Running Ctr (DT)](#offset-9-encoder-running-counter) 1  |
+|   24    |                    |                      | [Encoder Running Counter](#offset-9-encoder-running-counter) 1  |
 |         |                    |                      |    ...              |
-|   27    |                    |                      | [Encoder Running Ctr (DT)](#offset-9-encoder-running-counter) N  |
+|   27    |                    |                      | [Encoder Running Counter](#offset-9-encoder-running-counter) N  |
 
 ### 3.2 Block Write Packet Format
 

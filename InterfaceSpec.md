@@ -34,8 +34,8 @@
 	- [Offset 6: Encoder Velocity (DT)](#offset-6-encoder-velocity-dt)
 	- [Offset 7: Encoder Velocity (DP) or Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)
 	- [Offset 8: Digital Output Control](#offset-8-digital-output-control)
-	- [Offset 9: Encoder Running Counter](#offset-9-encoder-running-counter)
-	- [Offset 10: Encoder Accel Q5](#offset-10-encoder-accel-q5)
+	- [Offset 9: Encoder Accel Q5](#offset-9-encoder-accel-q5)
+	- [Offset 10: Encoder Running Counter](#offset-10-encoder-running-counter)
 - [6. Encoder Velocity](#6-encoder-velocity)
 - [7. PROM 25AA128 (QLA)](#7-prom-25aa128-qla)
 	- [7.1 About](#71-about)
@@ -167,12 +167,12 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 |   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 |
 |         |    ...             |    ...               |    ...              |
 |   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N |
-|   20    |                    |                      | [Encoder Accel Q5](#offset-10-encoder-accel-q5) 1 |
+|   20    |                    |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 |
 |         |                    |                      |    ...              |
-|   23    |                    |                      | [Encoder Accel Q5](#offset-10-encoder-accel-q5) N |
-|   24    |                    |                      | [Encoder Running Counter](#offset-9-encoder-running-counter) 1  |
+|   23    |                    |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) N |
+|   24    |                    |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  |
 |         |                    |                      |    ...              |
-|   27    |                    |                      | [Encoder Running Counter](#offset-9-encoder-running-counter) N  |
+|   27    |                    |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) N  |
 
 ### 3.2 Block Write Packet Format
 
@@ -634,16 +634,16 @@ of 1000 counts duration).
 For the PWM mode (high time and low time both non-zero), writing to this register will immediately
 start PWM mode.
 
-### Offset 9: Encoder Running Counter
+### Offset 9: Encoder Accel Q5
 
-Starting with Firmware Version 7, this register contains the value of the running counter,
-which provides the amount of time that has elapsed since the last measured encoder period.
+Starting with Firmware Version 7, this register provides the previous quarter cycle period (Q5) as a 24-bit number.
 
 See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 
-### Offset 10: Encoder Accel Q5
+### Offset 10: Encoder Running Counter
 
-Starting with Firmware Version 7, this register provides the previous quarter cycle period (Q5) as a 24-bit number.
+Starting with Firmware Version 7, this register contains the value of the running counter,
+which provides the amount of time that has elapsed since the last measured encoder period.
 
 See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 

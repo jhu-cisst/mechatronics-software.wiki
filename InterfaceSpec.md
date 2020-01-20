@@ -178,10 +178,14 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 
 | Quadlet (N=4) |  Field                |
 |:-------------:|---------------------- |
-|    0          | [Motor Current 1](#offset-1-dac-motor-currents) |
+|    0          | Valid, Board-id, [Motor Current 1](#offset-1-dac-motor-currents) |
 |               |    ...                |
-|    3          | [Motor Current N](#offset-1-dac-motor-currents) |
+|    3          | Valid, Board-id, [Motor Current N](#offset-1-dac-motor-currents) |
 |    4          | [Power / Relay Control](#register-0-status-write) (*) |
+
+Valid: Most significant bit (Bit 31) must be set to 1; otherwise, firmware will ignore the motor current
+
+Board-id: Bits 27-24 must be set to board-id; otherwise, firmware will ignore the motor current (this safety check was introduced for the broadcast write)
 
 \* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command.
 

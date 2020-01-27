@@ -163,10 +163,10 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 |   11    | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) |
 |   12    | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1  |
 |         |    ...             |    ...               |    ...              |
-|   12    | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N  |
+|   15    | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N  |
 |   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 |
 |         |    ...             |    ...               |    ...              |
-|   16    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N |
+|   19    | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N |
 |   20    |                    |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 |
 |         |                    |                      |    ...              |
 |   23    |                    |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) N |

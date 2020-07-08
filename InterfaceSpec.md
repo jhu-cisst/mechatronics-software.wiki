@@ -12,7 +12,7 @@
 	- [Register 0: Status (Write)](#register-0-status-write)
 		- [Enable / Disable Motor Power](#enable--disable-motor-power)
 		- [Enable / Disable RELAY](#enable--disable-relay)
-                - [Global Reset / Reboot FPGA](#global-reset--reboot-fpga)
+		- [Global Reset / Reboot FPGA](#global-reset--reboot-fpga)
 	- [Register 1: Physical Layer Chip Control](#registers-1-2-physical-layer-chip-read-and-write)
 	- [Register 2: Physical Layer Chip Data](#registers-1-2-physical-layer-chip-read-and-write)
   	- [Register 3: Watchdog](#register-3-watchdog)

@@ -187,7 +187,7 @@ Valid: Most significant bit (Bit 31) must be set to 1; otherwise, firmware will 
 
 Board-id: Bits 27-24 must be set to board-id; otherwise, firmware will ignore the motor current (this safety check was introduced for the broadcast write)
 
-\* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command.
+\* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command. The Rev 7 firmware includes this field, but only sends the lower 20 bits, which are the ones used for power and relay control.
 
 ### 3.3 Timestamp
 
@@ -245,8 +245,8 @@ The status register can be written to enable/disable power and relays. The bits 
 | 31-24  | Unused (0) |
 |    23  | Mask for eth1394 mode, Rev 5+ firmware |
 |    22  | Set eth1394 mode, Rev 5+ firmware |
-|    21  | Mask for software reset |
-|    20  | Reset globally |
+|    21  | Mask for software reset/reboot |
+|    20  | Global reset (Rev 1-6), reboot (Rev 7+) |
 |    19  | Mask for power enable |
 |    18  | Power enable control |
 |    17  | Mask for safety relay |
@@ -296,6 +296,12 @@ One relay is built in each QLA boards as a safety feature, which can be controll
  ~@: ./quad1394 0
    0x45030000
 ```
+
+#### Global Reset / Reboot FPGA
+
+For Rev 1-6, the global reset bit causes many of the FPGA registers to be reset to their initial values.
+For Rev 7+, this bit causes the FPGA to reboot, which is useful after a new firmware version has been
+programmed.
 
 ### Registers 1-2: Physical Layer Chip Read and Write
 Access to the IEEE-1394 (Firewire) Physical Layer (PHY) chip is an advanced feature (use with caution).

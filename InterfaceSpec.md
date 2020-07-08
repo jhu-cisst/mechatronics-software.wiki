@@ -12,6 +12,7 @@
 	- [Register 0: Status (Write)](#register-0-status-write)
 		- [Enable / Disable Motor Power](#enable--disable-motor-power)
 		- [Enable / Disable RELAY](#enable--disable-relay)
+                - [Global Reset / Reboot FPGA](#global-reset--reboot-fpga)
 	- [Register 1: Physical Layer Chip Control](#registers-1-2-physical-layer-chip-read-and-write)
 	- [Register 2: Physical Layer Chip Data](#registers-1-2-physical-layer-chip-read-and-write)
   	- [Register 3: Watchdog](#register-3-watchdog)
@@ -187,7 +188,7 @@ Valid: Most significant bit (Bit 31) must be set to 1; otherwise, firmware will 
 
 Board-id: Bits 27-24 must be set to board-id; otherwise, firmware will ignore the motor current (this safety check was introduced for the broadcast write)
 
-\* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command. The Rev 7 firmware includes this field, but only sends the lower 20 bits, which are the ones used for power and relay control.
+\* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command. The Rev 7 firmware includes this field, but only sends the lower 20 bits, which are the ones used for power and relay control (the upper 12 bits are set to 0).
 
 ### 3.3 Timestamp
 

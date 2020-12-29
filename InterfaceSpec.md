@@ -583,7 +583,7 @@ so measurements are updated more frequently (however, implementations prior to V
 | Clock Freq.     |   768 kHz   | 3.072 MHz    | 49.152 MHz  |
 | Resolution      |  ~1.3 usec  | ~0.3255 usec |  ~20.3 nsec |
 
-Also, in Firmware Version 6, the upper 12 bits of this register contained the upper 12 bits of the most recent quarter cycle period (Q1),
+Also, in Firmware Version 6, bits 29-22 contain the lower 8 bits of the most recent quarter cycle period (Q1),
 which was moved to the [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) register starting in Firmware Version 7.
 
 See the [Encoder Velocity](#6-encoder-velocity) section for more information.
@@ -601,7 +601,7 @@ For Firmware Versions 1-5, this register reports the number of encoder pulses in
 But, this measurement was never used by the higher-level software so has been replaced by a different value.
 
 For Firmware Version 6, this register contains most of the quarter cycle period data necessary to estimate acceleration. Specifically,
-bits 29-22 contain the lower 8 bits of the most recent quarter cycle period (Q1; the upper 12 bits are in the
+the upper 12 bits contains the upper 12 bits of the most recent quarter cycle period (Q1; the lower 8 bits are in the
 [Encoder Velocity (DT)](#offset-6-encoder-velocity-dt) register) and the lower 20 bits contain the previous quarter cycle period (Q5).
 
 For Firmware Version 7+, this register contains only the 24 bits of the current quarter cycle period (Q1) and the previous quarter cycle period (Q5) is available in [Encoder Accel Q5](#offset-9-encoder-accel-q5).
@@ -667,7 +667,7 @@ Each of these methods has limitations, however. The DT method works well at low 
 All versions of firmware provide a measurement using the DT method, although implementation details differ, as described in
 [Encoder Velocity (DT)](#offset-6-encoder-velocity-dt). Early versions of the firmware (up to Version 5) also provided a measurement
 of the number of encoder counts within a fixed time period, as described in [Encoder Velocity (DP)](#offset-7-encoder-velocity-dp),
-but this was never used by the higher-level software and has been removed.
+but this was never used by the higher-level software and was removed in firmware Version 6 and replaced by the [Encoder Running Counter](#offset-10-encoder-running-counter) in firmware Version 7.
 
 One issue for the velocity estimation method is that the reported velocity was actually measured when the last encoder edge occurred,
 and thus there can be significant time delay in the measurement, especially for low-resolution encoders. Starting with Firmware Version 6,

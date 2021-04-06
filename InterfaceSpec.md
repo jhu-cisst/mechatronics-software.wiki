@@ -61,6 +61,8 @@ Firewire defines a 48-bit address field, but the FPGA uses only the lowest 16 bi
 | `ADDR_ETH`      | 0100 (4)   |                            | Ethernet debug address space (Rev 6+) |
 | `ADDR_FW`       | 0101 (5)   |                            | Firewire debug address space (Rev 6+) |
 | `ADDR_DS`       | 0110 (6)   |                            | Dallas 1-wire memory (dV instrument) (Rev 7+) |
+| `ADDR_DATA_BUF` | 0111 (7)   | Data collection status (Rev 7+) | Data collection buffer (Rev 7+) |
+| `ADDR_WAVEFORM` | 1000 (8)   |                            | Waveform table for digital outputs (Rev 7+) |
 
 Older versions of Firmware are no longer supported. Prior to Rev 4, the FPGA PROM address space was indicated by setting bits 7:6 to 11.
 
@@ -98,6 +100,15 @@ Following are details for the sub-addresses:
 | Bits 15-12          | Bits 11-6   | Bits 5-0         | Description     |
 |:------------------- |:-----------:|:----------------:|:----------------|
 | `ADDR_DS` (6)       | Reserved    | quad_addr (0-63) | Address for block read |
+
+| Bits 15-12          | Bit 11   | Bit 10  |Bits 9-0   | Description     |
+|:------------------- |:--------:|:-------:|:---------:|:----------------|
+| `ADDR_DATA_BUF` (7) |     0    |    X    | quad_addr (0-1023) | Starting address for block read  |
+| `ADDR_DATA_BUF` (7) |     1    |    0    |     0     | Data collection status register (quadlet) |
+
+| Bits 15-12          | Bit 11-10  | Bits 9-0  | Description     |
+|:------------------- |:----------:|:---------:|:----------------|
+| `ADDR_WAVEFORM` (8) | Reserved   | quad_addr (0-1023) | Starting address for block write  |
 
 ## 2. Quadlet Transfers
 

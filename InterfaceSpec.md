@@ -106,9 +106,9 @@ Following are details for the sub-addresses:
 | `ADDR_DATA_BUF` (7) |     0    |    X    | quad_addr (0-1023) | Starting address for block read  |
 | `ADDR_DATA_BUF` (7) |     1    |    0    |     0     | Data collection status register (quadlet) |
 
-| Bits 15-12          | Bit 11-10  | Bits 9-0  | Description     |
-|:------------------- |:----------:|:---------:|:----------------|
-| `ADDR_WAVEFORM` (8) | Reserved   | quad_addr (0-1023) | Starting address for block write  |
+| Bits 15-12          | Bits 11-10  | Bits 9-0  | Description     |
+|:------------------- |:-----------:|:---------:|:----------------|
+| `ADDR_WAVEFORM` (8) | Reserved    | quad_addr (0-1023) | Starting address for block write  |
 
 ## 2. Quadlet Transfers
 

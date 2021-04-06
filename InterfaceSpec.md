@@ -17,7 +17,7 @@
 	- [Register 2: Physical Layer Chip Data](#registers-1-2-physical-layer-chip-read-and-write)
   	- [Register 3: Watchdog](#register-3-watchdog)
 	- [Register 4: Hardware Version](#register-4-hardware-version)
-	- [Register 5: Temperature](#register-5-temperature)
+	- [Register 5: Temperature / Data Collection Status](#register-5-temperature)
 	- [Register 6: Digital Output](#register-6-digital-output)
 	- [Register 7: Firmware Version](#register-7-firmware-version)
 	- [Register 8: PROM Status/Command](#register-8-prom-statuscommand)
@@ -366,6 +366,17 @@ Example: Quadlet temperature read, T1 = 0x3F/2 = 31.5 deg  T2 = 0x3D/2 = 30.5 de
  ~@: ./quad1394 5
     0x003D3F
 ```
+#### Register 5 (MSW): Data Collection Status (Rev 7+)
+
+Starting with Firmware Rev 7, the most significant word (upper 16 bits) of Register 5 contains the data collection status. For previous versions of Firmware, this field is 0.  The format is the following (where bit 15 is the most-significant bit of the word, which is the same as bit 31 of the quadlet):
+
+|  Bits  | Description |
+|------- |:------------|
+|   15   | 1 -> Data collection is active |
+|   14   | Reserved (0)    |
+| 13-10  | Channel being collected (1-4) |
+|  9-0   | Next entry to be written (0-1023) |
+
 ### Register 6: Digital Output
 
 A quadlet write to address 0x06 will change the state of the digital outputs that are specified by the associated mask bit. The 32-bit value is interpreted as follows:

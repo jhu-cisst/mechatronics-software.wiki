@@ -131,5 +131,5 @@ Next checkout, compile and run the IEEE 1394 utilities from the Mechatronics GIT
 ```
 
 ## Navigation
-* Go to the [NEXT](InterfaceSpec) section (Interface Specification) or 
+* Go to the [NEXT](Interface-Specification) section (Interface Specification) or 
 * Return to the [INDEX](http://jhu-cisst.github.io/mechatronics/)

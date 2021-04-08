@@ -13,7 +13,7 @@ This repository contains the low-level software interface to the FPGA boards, vi
 
 ## Documentation
 * [Development Environment](wiki/Development-Environment)
-* [Interface Specification (IEEE-1394 packet formats)](wiki/InterfaceSpec)
+* [Interface Specification (IEEE-1394 packet formats)](wiki/Interface-Specification)
 * [Low-level Software API](wiki/Low-Level-Software-API)
 * [Low-level Example Programs](wiki/Example-Programs)
 * [Software Release Notes](../blob/master/CHANGELOG.md)

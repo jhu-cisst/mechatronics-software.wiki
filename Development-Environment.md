@@ -1,6 +1,6 @@
 # 1  Overview 
 
-The ''FPGA Quad-Linear-Amplifier Controller'' (FPGA1394-QLA) is an IEEE1394 based controller board set that comprises one general purpose FPGA controller board, with IEEE-1394a interface, and one linear power amplifier board, that supports up to 4 DC brush motors. The power amplifier has a linear design that is based on the TI/Burr-Brown OPA549 power amplifier, which provides up to 6A continuous current at a maximum supply voltage of 48V. The controller board contains a field programmable gate array (FPGA) that provides the IEEE1394 interface to the different I/O components:   TODO: COLOR
+The ''FPGA Quad-Linear-Amplifier Controller'' (FPGA1394-QLA) is an IEEE1394 based controller board set that comprises one general purpose FPGA controller board, with IEEE-1394a interface (and Ethernet, starting with Rev 2.0), and one linear power amplifier board, that supports up to 4 DC brush motors. The power amplifier has a linear design that is based on the TI/Burr-Brown OPA549 power amplifier, which provides up to 6A continuous current at a maximum supply voltage of 48V. The controller board contains a field programmable gate array (FPGA) that provides the IEEE1394 interface to the different I/O components:
 
  * D/A converter to control the motor current
  * A/D converter to read the motor current feedback
@@ -23,7 +23,7 @@ As mentioned in the overview, the controller set has one FPGA board and one QLA 
 <img src="https://raw.github.com/wiki/jhu-cisst/mechatronics-software/imgs/boardset.png" alt="boradset" style="width: 100px;"/>
 
 ## 2.2  Interface 
-The board is connected to computer using an IEEE-1394 (!FireWire) cable and the digital power is either from an external power supply or from the cable.
+The board is connected to computer using an IEEE-1394 (FireWire) cable and the digital power is either from an external power supply or from the cable. Rev 2.x FPGA boards also contain an Ethernet interface, which can alternatively be used to connect to the computer (FPGA Firmware Rev 7+ required).
 
 ![interface.png](imgs/interface.png)
 
@@ -34,7 +34,7 @@ The FPGA1394 QLA controller board can be connected to individual motors via a br
 ![connect.png](imgs/connect.png)
 
 # 3  Development Environment Setup 
-The current software is written in C/C++ and uses the libraw1394 library under Linux. See http://www.dennedy.org/libraw1394/ for libraw1394 documentation. 
+The current software is written in C/C++ and uses the `libraw1394` library under Linux for the Firewire interface. See http://www.dennedy.org/libraw1394/ for libraw1394 documentation. 
 
 ## 3.0 Install Ubuntu
 (October 30, 2017) We recommend Ubuntu 16.04 LTS, which is a long term support version.  For ROS, we recommend Kinetic.
@@ -79,7 +79,7 @@ For more information about Juju migration: https://ieee1394.wiki.kernel.org/inde
 
 ## 3.2  Run Test Code 
 
-**This section is only needed to debug complex issues.  In most case, skip this and start using the dVRK examples and/or the command line `qladisp`**
+**This section is only needed to debug complex issues.  In most cases, skip this and start using the dVRK examples and/or the command line `qladisp`**
 
 **Check Firewire Module:**
 
@@ -102,7 +102,7 @@ On Maverick or newer (Juju stack), it should return this:
        firewire_core 54327 1 firewire_ohci
        crc_itu_t 1739 1 firewire_core
 ```
-NOTE: the numbers in second column are SIZE and may be different from the value listed here.  
+NOTE: the numbers in second column are SIZE and may be different from the values listed here.  
 If the return value (first and third columns) is not correct, please load the corresponding Firewire stacks. See Ubuntu Firewire wiki https://help.ubuntu.com/community/FireWire for details.
 
 **Test code:** 

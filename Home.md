@@ -4,12 +4,11 @@ This repository contains the low-level software interface to the FPGA boards, vi
 ## Links
 * [Open source mechatronics](https://jhu-cisst.github.io/mechatronics)
 * [FPGA Firmware](https://github.com/jhu-cisst/mechatronics-firmware)
+* [da Vinci Research Kit (dVRK)](https://github.com/jhu-dvrk/sawIntuitiveResearchKit/wiki)
 
 ## List of branches
 * **master**: master branch 
 * **devel**: primary development branch
-* **feature-udp**: support UDP communication over Ethernet
-* **multi-channel-refactor**: improvements to block read packet (e.g., for encoder velocity data)
 
 ## Documentation
 * [Development Environment](wiki/Development-Environment)

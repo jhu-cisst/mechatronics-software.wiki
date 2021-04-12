@@ -25,6 +25,7 @@
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
 	- [Register 11: IP address](#register-11-ip-address)
 	- [Register 12: KSZ8851 (Ethernet)](#register-12-ksz8851-ethernet)
+	- [Register 13: Dallas chip interface](#register-13-dallas-chip)
 - [5. Channel Register (Offset) Descriptions](#5-channel-register-offset-descriptions)
 	- [Offset 0: ADC Motor Current and Analog Input](#offset-0-adc-feedback)
 		- [Motor Current Feedback](#motor-current-feedback)
@@ -501,6 +502,32 @@ Example: Read KSZ8851 Chip ID (CID)
 # Last 16-bits 0x8872 are the returned register value
 # (Upper 16 bits are status/debug information)
 ```
+
+### Register 13: Dallas Chip
+
+This register contains information related to the one-wire interface to the Dallas DS2505 chip (e.g., inside da Vinci instruments). This interface is hard-coded to use DOUT3. Since the one-wire interface requires bidirectional control, it is necessary to have QLA Version 1.4+. The firmware automatically detects the dout configuration; if bidirectional I/O is available, the `dout_cfg` bit below (bit 3) is set to 1.
+
+Following is the format for reading the register:
+
+| 31-24       | 23-16      | 15-12      | 11-8       | 7-4            |  3         | 2-1   | 0       |
+|:-----------:|:----------:|:----------:|:----------:|:--------------:|:----------:|:-----:|:-------:|
+| family code | rise time  | unused (0) | next state | current state  |  dout_cfg  | reset | enabled |
+
+Following is the format for writing the register:
+
+| 31-27      | 26-16            | 15-2       | 1-0     |
+|:----------:|:----------------:|:----------:|:--------|
+| unused (0) | address (0-2047) | unused (0) | command |
+
+The command values are:
+
+| Bits 1-0  | Description |
+|:---------:|:-----------:|
+|  00       | Disable interface (release control of DOUT3) |
+|  01       | Enable interface (take control of DOUT3) |
+|  10       | Enable, initialize and read first 64 bytes from memory address |
+|  11       | Continue reading next 64 bytes  |
+
 
 ## 5. Channel Register (Offset) Descriptions
 

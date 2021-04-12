@@ -227,7 +227,7 @@ meaning for each bit is shown in the following table.
 | 31-28 | Number of channels (4) |
 | 27-24 | Rotary Switch     |
 |    23 | Watchdog Timeout  |
-|    22 | eth1394 mode (Rev 5+ firmware, 0 in prior versions) |
+|    22 | Unused (0; was eth1394 bit in Rev 5-6 firmware) |
 |    21 | QLA digital output config valid (Rev 5+ firmware, 0 in prior versions) |
 |    20 | QLA digital output config, 0=MOSFET, 1=Bidirectional (Rev 5+ firmware, 0 in prior versions) |
 |    19 | Motor voltage good |
@@ -254,9 +254,10 @@ The status register can be written to enable/disable power and relays. The bits 
 
 |  Bit  | Description |
 |-----  |:------------|
-| 31-24  | Unused (0) |
-|    23  | Mask for eth1394 mode, Rev 5+ firmware |
-|    22  | Set eth1394 mode, Rev 5+ firmware |
+| 31-23  | Unused (0) |
+|    24  | 1 -> redetect digital output configuration (Rev 7+) |
+|    23  | Unused (0; was mask for eth1394 mode, Rev 5-6 firmware) |
+|    22  | Unused (0; was eth1394 bit, Rev 5-6 firmware) |
 |    21  | Mask for software reset/reboot |
 |    20  | Global reset (Rev 1-6), reboot (Rev 7+) |
 |    19  | Mask for power enable |

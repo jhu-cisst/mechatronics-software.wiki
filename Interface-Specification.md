@@ -516,7 +516,7 @@ Following is the format for reading the register:
 Descriptions of the register fields are as follows:
 
 | Field         | Description   |
-|---------------|---------------|
+|---------------|:--------------|
 | family code   | Family code read from the chip (0x0B for DS2505) |
 | rise time     | Measured rise time, after chip reset, 20.345 nsec/bit |
 | next state    | Next state for state machine (debugging) |
@@ -526,7 +526,7 @@ Descriptions of the register fields are as follows:
 | enabled       | 1 if 1-wire interface is currently enabled |
 
 | Reset status  | Description   |
-|:-------------:|---------------|
+|:-------------:|:--------------|
 | 0             | Reset not yet attempted |
 | 1             | Successful reset        |
 | 2             | Failed: 1-wire did not rise within 5 usec after reset |
@@ -541,7 +541,7 @@ Following is the format for writing the register:
 The command values are:
 
 | Bits 1-0  | Description |
-|:---------:|-------------|
+|:---------:|:------------|
 |  00       | Disable interface (release control of DOUT3) |
 |  01       | Enable interface (take control of DOUT3) |
 |  10       | Enable, initialize and read first 64 bytes from memory address |

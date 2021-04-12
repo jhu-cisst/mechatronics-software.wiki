@@ -505,13 +505,32 @@ Example: Read KSZ8851 Chip ID (CID)
 
 ### Register 13: Dallas Chip
 
-This register contains information related to the one-wire interface to the Dallas DS2505 chip (e.g., inside da Vinci instruments). This interface is hard-coded to use DOUT3. Since the one-wire interface requires bidirectional control, it is necessary to have QLA Version 1.4+. The firmware automatically detects the dout configuration; if bidirectional I/O is available, the `dout_cfg` bit below (bit 3) is set to 1.
+Starting with Firmware Rev 7, this register contains information related to the one-wire interface to the Dallas DS2505 chip (e.g., inside da Vinci instruments). This interface is hard-coded to use DOUT3. Since the one-wire interface requires bidirectional control, it is necessary to have QLA Version 1.4+. The firmware automatically detects the dout configuration; if bidirectional I/O is available, the `dout_cfg` bit below (bit 3) is set to 1.
 
 Following is the format for reading the register:
 
 | 31-24       | 23-16      | 15-12      | 11-8       | 7-4            |  3         | 2-1   | 0       |
 |:-----------:|:----------:|:----------:|:----------:|:--------------:|:----------:|:-----:|:-------:|
 | family code | rise time  | unused (0) | next state | current state  |  dout_cfg  | reset | enabled |
+
+Descriptions of the register fields are as follows:
+
+| Field         | Description   |
+|---------------|---------------|
+| family code   | Family code read from the chip (0x0B for DS2505) |
+| rise time     | Measured rise time, after chip reset, 20.345 nsec/bit |
+| next state    | Next state for state machine (debugging) |
+| current state | Current state for state machine (debugging) |
+| dout_cfg      | 1 if bidirectional I/O available (QLA 1.4+) |
+| reset         | Reset status: see table below |
+| enabled       | 1 if 1-wire interface is currently enabled |
+
+| Reset status  | Description   |
+|:-------------:|---------------|
+| 0             | Reset not yet attempted |
+| 1             | Successful reset        |
+| 2             | Failed: 1-wire did not rise within 5 usec after reset |
+| 3             | Failed: no ack (low pulse within 300 usec) from DS2505 |
 
 Following is the format for writing the register:
 

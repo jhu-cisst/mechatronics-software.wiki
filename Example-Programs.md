@@ -14,7 +14,7 @@ Run the program as follows:
 ./qladisp <b1>  [<b2>] [-pP]
 ```
 
-where `<b1>` is the first board number (from ID switch), `<b2>` is the (optional) second board number, and `P` is the Firewire port number (default 0). If you run the program without any parameters, it will scan the FireWire bus and display all the nodes found.  It will also display a short description of all the commands/keys supported.   When started with one or two board IDs, the program will display all sensor feedback from the specified board(s). While the program is running, the following keys can be pressed:
+where `<b1>` is the first board number (from ID switch), `<b2>` is the (optional) second board number, and `P` is the desired port (default `fw0`). If you run the program without any parameters, it will scan the bus and display all the nodes found.  It will also display a short description of all the commands/keys supported.   When started with one or two board IDs, the program will display all sensor feedback from the specified board(s). Starting with Version 1.6.0, additional board numbers can be specified and data will be read from/written to all specified boards, even though the program will only display data for the first two boards. While the program is running, the following keys can be pressed:
 
 | Key | Description |
 |-----|:------------|
@@ -37,7 +37,7 @@ Run the program as follows:
 ./qlatest <b>  [-pP]
 ```
 
-where `<b>` is the board number (from ID switch) and `P` is the Firewire port number (default 0). The program displays a menu of different tests that can be run.  
+where `<b>` is the board number (from ID switch) and `P` is the port description (default fw0). The program displays a menu of different tests that can be run.  
 
 ##### Hardware setup for `qlatest`
 ![QLA test setup ](imgs/QLA-Test-Setup.png)

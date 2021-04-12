@@ -522,7 +522,7 @@ Following is the format for writing the register:
 The command values are:
 
 | Bits 1-0  | Description |
-|:---------:|:-----------:|
+|:---------:|-------------|
 |  00       | Disable interface (release control of DOUT3) |
 |  01       | Enable interface (take control of DOUT3) |
 |  10       | Enable, initialize and read first 64 bytes from memory address |

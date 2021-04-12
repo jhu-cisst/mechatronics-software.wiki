@@ -516,7 +516,7 @@ Following is the format for reading the register:
 Descriptions of the register fields are as follows:
 
 | Field         | Description   |
-|---------------|:--------------|
+|:--------------|:--------------|
 | family code   | Family code read from the chip (0x0B for DS2505) |
 | rise time     | Measured rise time, after chip reset, 20.345 nsec/bit |
 | next state    | Next state for state machine (debugging) |

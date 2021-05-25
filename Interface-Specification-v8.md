@@ -1,4 +1,21 @@
 # Block read
+## Per board
+### `status`
+|  Bit  | Description |
+|-----  |:------------|
+| 31-28 | Number of channels (4) **where to put number of encoder channels/number of motor channels?**|
+| 27-24 | Rotary Switch     |
+|    23 | Watchdog Timeout  |
+|    22 | Unused (0; was eth1394 bit in Rev 5-6 firmware) |
+|    21 | QLA digital output config valid (Rev 5+ firmware, 0 in prior versions) |
+|    20 | QLA digital output config, 0=MOSFET, 1=Bidirectional (Rev 5+ firmware, 0 in prior versions) |
+|    19 | Motor voltage good |
+|    18 | Power enable control |
+|    17 | Safety relay status |
+|    16 | Safety relay control |
+|    15 | Motor power fault (Rev 6+ firmware, with QLA 1.4+) |
+|    14 | **safety chain status**, 0=open, 1=closed |
+| 13-0 | Unused (0)        |
 
 ## Per motor
 
@@ -15,10 +32,26 @@
 | 29 | axis enable |
 | 28-20 | unused |
 | 19-16 | axis fault code |
-| 15-0 | voltage: DAC output on QLA Rev 1.5+; duty cycle on dRAC|
+| 15-0 | voltage, DAC output on QLA Rev 1.5+; duty cycle on dRAC|
 ## Per encoder
 
 # Block write
+
+# Per board
+### `status`
+|  Bit  | Description |
+|-----  |:------------|
+| 31-23  | Unused (0) |
+|    24  | 1 -> redetect digital output configuration (Rev 7+) |
+|    23  | Unused (0; was mask for eth1394 mode, Rev 5-6 firmware) |
+|    22  | Unused (0; was eth1394 bit, Rev 5-6 firmware) |
+|    21  | Mask for software reset/reboot |
+|    20  | Global reset (Rev 1-6), reboot (Rev 7+) |
+|    19  | Mask for power enable |
+|    18  | Power enable control |
+|    17  | Mask for safety relay |
+|    16  | Safety relay control |
+| 15-0  | Unused (0)        |
 
 ## Per motor
 
@@ -29,5 +62,5 @@
 | 30 | collect data |
 | 29 | axis enable |
 | 28 | axis enable mask |
-| 27-24 | control mode: 0=current; 1=voltage/duty cycle |
-| 23-0 | setpoint: left-aligned |
+| 27-24 | control mode, 0=current; 1=voltage/duty cycle |
+| 23-0 | setpoint, left-aligned |

@@ -1,4 +1,16 @@
 # Block read
+Nm = number of motors
+
+Ne = number of encoders
+
+Nm >= Ne. i.e. We do not support a board that only has encoders but not motors. Not a problem for SUJ because it only has pots?
+
+`timestamp` `status` `digital io` `temperature`
+
+( `motor_potcur` `motor_status`  ) * Nm
+
+( `encoder` `encoder_vel` `encoder_accel_q1` `encoder_accel_q5` `encoder_running_counter` ) * Ne
+
 ## Per board
 ### `status`
 |  Bit  | Description |

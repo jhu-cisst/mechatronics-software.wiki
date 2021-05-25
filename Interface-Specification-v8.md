@@ -11,7 +11,9 @@ Nm >= Ne. i.e. We do not support a board that only has encoders but not motors. 
 
 ( `encoder` `encoder_vel` `encoder_accel_q1` `encoder_accel_q5` `encoder_running_counter` ) * Ne
 
-Number of quadlets = 1 + 4 + 2 * Nm + 5 * Ne. dRAC = 67.
+Number of quadlets = 1 + 4 + 2 * Nm + 5 * Ne. 
+
+dRAC = 67.
 
 ## Per board
 ### `status`

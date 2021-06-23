@@ -75,7 +75,7 @@ We append `motor_status` * Nm at the end of the block to maintain backward compa
 
 `status`
 
-# Per board
+## Per board
 
 ### `header`
 

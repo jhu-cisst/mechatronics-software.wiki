@@ -84,7 +84,7 @@ In `motor_command`, `axis enable`=1 and `axis enable mask`=0 is an illegal state
 The `header` has the following bitfields: 
 
 
-`xx10 xxxx xxxx xxxx iiii xxxx jjjj jjjj`
+`xx10 xxxx xxxx xxxx xxxx iiii jjjj jjjj`
 
 
 `x` = don't care

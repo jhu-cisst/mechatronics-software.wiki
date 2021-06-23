@@ -5,15 +5,33 @@ Ne = number of encoders
 
 Nm >= Ne. i.e. We do not support a board that only has encoders but not motors. Not a problem for SUJ because it only has pots?
 
-`timestamp` `status` `digital io` `temperature`
+`timestamp`
 
-( `motor_potcur` `motor_status`  ) * Nm
+`status`
 
-( `encoder` `encoder_vel` `encoder_accel_q1` `encoder_accel_q5` `encoder_running_counter` ) * Ne
+`digital io`
+
+`temperature`
+
+`adc_in` * Nm 
+
+`enc_pos` * Ne
+
+`enc_period` * Ne
+
+`enc_qtr1` * Ne
+
+`enc_qtr5` * Ne
+
+`enc_run` * Ne
+
+`motor_status` * Nm
 
 Number of quadlets = 1 + 4 + 2 * Nm + 5 * Ne. 
 
-dRAC = 67.
+dRAC = 60.
+
+We append `motor_status` * Nm at the end of the block to maintain backward compatibility with QLA in AmpIO. If we set Nm=4 and Ne=4 and truncate the trailing `motor_status`, the packet has the same structure as v7. 
 
 ## Per board
 ### `status`
@@ -35,7 +53,7 @@ dRAC = 67.
 
 ## Per motor
 
-### `motor_potcur`
+### `adc_in`
 | Bit | Description |
 | --- | --- |
 | 31-16 | pot |

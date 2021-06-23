@@ -3,8 +3,6 @@ Nm = number of motors
 
 Ne = number of encoders
 
-Nm >= Ne. i.e. We do not support a board that only has encoders but not motors. Not a problem for SUJ because it only has pots?
-
 `timestamp`
 
 `status`

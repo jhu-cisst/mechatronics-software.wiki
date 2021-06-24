@@ -81,8 +81,8 @@ We append `motor_status` * Nm at the end of the block to maintain backward compa
 
 |  Bit  | Description |
 |-----  |:------------|
-| 31-16  | Unused (0) |
-|  15-8  | board id |
+| 31-12  | Unused (0) |
+|  11-8  | board id |
 |  7-0  | number of quadlets for this board (Nm + 2) |
 
 ### `status`

@@ -84,14 +84,14 @@ In `motor_command`, `axis enable`=1 and `axis enable mask`=0 is an illegal state
 The `header` has the following bitfields: 
 
 
-`xx10 xxxx xxxx xxxx xxxx iiii jjjj jjjj`
+`xx10 xxxx xxxx xxxx xxxx iiii xxxx jjjj`
 
 
 `x` = don't care
 
 `iiii` = board id
 
-`jjjj jjjj` = number of quadlets for this board (Nm + 2)
+`jjjj` = number of quadlets for this board (Nm + 2)
  
 
 ### `status`

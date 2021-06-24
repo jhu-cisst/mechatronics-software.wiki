@@ -79,20 +79,11 @@ We append `motor_status` * Nm at the end of the block to maintain backward compa
 
 ### `header`
 
-In `motor_command`, `axis enable`=1 and `axis enable mask`=0 is an illegal state. We use this state to detect the first quadlet for each board.
-
-The `header` has the following bitfields: 
-
-
-`xx10 xxxx xxxx xxxx xxxx iiii xxxx jjjj`
-
-
-`x` = don't care
-
-`iiii` = board id
-
-`jjjj` = number of quadlets for this board (Nm + 2)
- 
+|  Bit  | Description |
+|-----  |:------------|
+| 31-20  | Unused (0) |
+|  19-16  | board id |
+|  15-0  | number of quadlets for this board (Nm + 2) |
 
 ### `status`
 |  Bit  | Description |

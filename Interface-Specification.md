@@ -236,16 +236,19 @@ meaning for each bit is shown in the following table.
 |    17 | Safety relay status |
 |    16 | Safety relay control |
 |    15 | Motor power fault (Rev 6+ firmware, with QLA 1.4+) |
-| 14-12 | Unused (0)        |
+| 14-13 | Unused (0)        |
+|    12 | QLA I/O Expander, 0=no, 1=yes (Rev 8+ firmware, with QLA 1.5+) |
 |  11-8 | Amplifiers enabled (1) or fault (0) |
 |   7-4 | Amplifiers disabled due to feedback current check (1) |
 |   3-0 | Amplifier enable control |
 
 The QLA digital output configuration is auto-detected by the firmware (Rev 5+), and distinguishes between the bidirectional transceiver design (QLA Rev 1.4+) and the MOSFET open drain design (prior QLA versions). Note that an FPGA with firmware version less than 5 cannot control the digital outputs for QLA Rev 1.4+ because they are configured as inputs on power-up and the firmware must explicitly configure them as outputs.
 
-QLA Rev 1.5 supports two DAC configurations:  4 x LTC2601 (4 single channel DACs, as in prior QLA versions) or 1 x LTC2604 (1 quad DAC).
+QLA Rev 1.5+ supports two DAC configurations:  4 x LTC2601 (4 single channel DACs, as in prior QLA versions) or 1 x LTC2604 (1 quad DAC).
 The firmware detects which configuration is used based on whether the DAC MOSI pin is pulled low (for LTC2604) and reports the configuration
 in bit 22 of the status register.
+
+QLA Rev 1.5+ contains an I/O Expander (MAX7317) that is auto-detected by the firmware (Rev 8+).
 
 #### Rotary Switch 
 A rotary switch is available on each FPGA controller board. Its value can be used as the identifier for each board set, when multiple board sets are daisy-chained to control more than 4 motors. This is important because the computer program needs to specify the destination ID in the packet header, which is automatically assigned by the IEEE-1394 physical layer. The rotary switch value is bits 24-27 in the Status data. In the example Status read, the rotary switch is set to 5.
@@ -262,7 +265,7 @@ The status register can be written to enable/disable power and relays. The bits 
 |-----  |:------------|
 | 31-23  | Unused (0) |
 |    24  | 1 -> redetect digital output configuration (Rev 7+) |
-|    23  | Unused (0; was mask for eth1394 mode, Rev 5-6 firmware) |
+|    23  | 1 -> redetect I/O expander (Rev 8+, was unused mask for eth1394 mode, Rev 5-6 firmware) |
 |    22  | 1 -> redetect DAC type (Rev 8+, was unused eth1394 bit in Rev 5-6 firmware) |
 |    21  | Mask for software reset/reboot |
 |    20  | Global reset (Rev 1-6), reboot (Rev 7+) |

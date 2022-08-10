@@ -469,7 +469,9 @@ Read current digital input/output from address 0x0A. Note this data is also avai
 |  Bit  | Description |
 |-----  |:------------|
 |    31  | V-Fault (short in encoder circuit) |
-| 30-28  | Unused (0) |
+|    30  | Unused (0) |
+|    29  | Waveform table active (Firmware Rev 7+) |
+|    28  | Motor supply voltage feedback (Firmware Rev 8+) |
 | 27-24  | Encoder Channel A |
 | 23-20  | Encoder Channel B |
 | 19-16  | Encoder Index |

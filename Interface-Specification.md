@@ -236,7 +236,8 @@ meaning for each bit is shown in the following table.
 |    17 | Safety relay status |
 |    16 | Safety relay control |
 |    15 | Motor power fault (Rev 6+ firmware, with QLA 1.4+) |
-| 14-13 | Unused (0)        |
+|    14 | Safety circuit voltage present (Rev 8+ firmware, with QLA 1.5+) |
+|    13 | Unused (0)        |
 |    12 | QLA I/O Expander, 0=no, 1=yes (Rev 8+ firmware, with QLA 1.5+) |
 |  11-8 | Amplifiers enabled (1) or fault (0) |
 |   7-4 | Amplifiers disabled due to feedback current check (1) |

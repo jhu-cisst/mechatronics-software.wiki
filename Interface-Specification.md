@@ -175,19 +175,19 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 | 4+Nm+Ne-1 | 11  | 20     | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) | [Encoder Ne](#offset-5-encoder-counts) |
 | 4+Nm+Ne |  12   | 21     | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1  | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1  |
 |         | ...   | ...    |    ...             |    ...               |    ...              |
-| 4+Nm+2*Ne-1 |   15  | 27 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N  | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) Ne  |
-| 4+Nm+2*Ne |   16  | 28   | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 |
+| 4+Nm+2Ne-1 |   15  | 27 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N  | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) Ne  |
+| 4+Nm+2Ne |   16  | 28   | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 |
 |         |  ... | ....    |    ...             |    ...               |    ...              |
-| 4+Nm+3*Ne-1 |  19   | 34   | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) Ne |
-| 4+Nm+3*Ne  |  20    | 35   |                |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 |
+| 4+Nm+3Ne-1 |  19   | 34   | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) Ne |
+| 4+Nm+3Ne  |  20    | 35   |                |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 |
 |         |           |      |                |                      |    ...              |    ...              |
-| 4+Nm+4*Ne-1 | 23    | 41   |                |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) N | [Encoder Accel Q5](#offset-9-encoder-accel-q5) Ne |
-| 4+Nm+4*Ne   | 24    | 42   |                |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  |
+| 4+Nm+4Ne-1 | 23    | 41   |                |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) N | [Encoder Accel Q5](#offset-9-encoder-accel-q5) Ne |
+| 4+Nm+4Ne   | 24    | 42   |                |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  |
 |             |       |      |                    |                      |    ...              |    ...              |
-| 4+Nm+5*Ne-1 | 27    | 48  |                    |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) N  | [Encoder Running Counter](#offset-10-encoder-running-counter) Ne  |
-| 4+Nm+5*Ne   | 28    | 49  |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) 1 |
+| 4+Nm+5Ne-1 | 27    | 48  |                    |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) N  | [Encoder Running Counter](#offset-10-encoder-running-counter) Ne  |
+| 4+Nm+5Ne   | 28    | 49  |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) 1 |
 |             |       |      |                    |                      |                     |    ...              |
-| 4+2*Nm+5*Ne-1 | 31  | 58   |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) Nm |
+| 4+2Nm+5Ne-1 | 31  | 58   |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) Nm |
 
 ### 3.2 Block Write Packet Format
 

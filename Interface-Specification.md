@@ -624,8 +624,8 @@ The analog input for Axis 3 is `Vm` = 0x047F × 0.00006866559 = 0.079 V. If the 
 For each QLA axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output the commanded motor current. The relationship between DAC counts and commanded motor current is shown in the following table. For QLA 1.5+, it is possible to use the DAC to specify motor voltage, instead of current. Also, QLA 1.5+ can use either 4xLTC2601 (1 per channel), or 1xLTC2064 quad DAC for all 4 channels. The dRAC uses PWM duty cycle, rather than a DAC, to specify either the commanded motor voltage or current.
 
 | DAC Counts | QLA Motor Current | QLA 1.5+ Motor Voltage |
-|            | (cur_ctrl = 1)    | (cur_ctrl = 0)         |
 |------------|:------------------|:-----------------------|
+|            | (cur_ctrl = 1)    | (cur_ctrl = 0)         |
 |  0x0000    |   -6.25 A         |   -45.5 V              |
 |  0x8000    |     0.00 A        |     0.0 V              |
 |  0xFFFF    |    +6.25          |   +45.5 V              |

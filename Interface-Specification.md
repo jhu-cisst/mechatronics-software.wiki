@@ -210,7 +210,7 @@ Valid: Most significant bit (Bit 31) must be set to 1; otherwise, firmware will 
 
 Board-id: Bits 27-24 must be set to board-id (prior to Firmware Rev 8); otherwise, firmware will ignore the motor current (this safety check was introduced for the broadcast write)
 
-\* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command. The Rev 7+ firmware includes this field, but only sends the lower 20 bits, which are the ones used for power and relay control (the upper 12 bits are set to 0).
+\* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command. The Rev 7+ firmware includes this field, but only sends the lower 20 bits, which are the ones used for power and relay control (the upper 12 bits are set to 0). For dRAC, only bits 19-16 are used; the lowest 16 bits (15-0) are unused.
 
 Firmware Rev 8+ adds a header quadlet at the beginning of each packet. The format is:
 
@@ -238,14 +238,14 @@ In this sample block read, the timestamp field is 0x01492252, which is 0.439 sec
 
 ### Register 0: Status (Read) 
 This 32-bit status register provides motor and board status information. The
-meaning for each bit is shown in the following table.
+meaning for each bit is shown in the following table. Note that many fields are only relevant for the QLA (unused for dRAC).
 
 |  Bit  | Description |
 |-----  |:------------|
 | 31-28 | Number of channels (4 for QLA) |
 | 27-24 | Rotary Switch     |
 |    23 | Watchdog Timeout  |
-|    22 | DAC type, 0=4xLTC2601, 1=1xLTC2604 (Rev 8+ firmware; was unused eth1394 bit in Rev 5-6 firmware) |
+|    22 | QLA DAC type, 0=4xLTC2601, 1=1xLTC2604 (Rev 8+ firmware; was unused eth1394 bit in Rev 5-6 firmware) |
 |    21 | QLA digital output config valid (Rev 5+ firmware, 0 in prior versions) |
 |    20 | QLA digital output config, 0=MOSFET, 1=Bidirectional (Rev 5+ firmware, 0 in prior versions) |
 |    19 | Motor voltage good |
@@ -256,9 +256,9 @@ meaning for each bit is shown in the following table.
 |    14 | Safety circuit voltage present (Rev 8+ firmware, with QLA 1.5+) |
 |    13 | Unused (0)        |
 |    12 | QLA I/O Expander, 0=no, 1=yes (Rev 8+ firmware, with QLA 1.5+) |
-|  11-8 | Amplifiers enabled (1) or fault (0) |
-|   7-4 | Amplifiers disabled due to feedback current check (1) |
-|   3-0 | Amplifier enable control |
+|  11-8 | QLA Amplifiers enabled (1) or fault (0) |
+|   7-4 | QLA Amplifiers disabled due to feedback current check (1) |
+|   3-0 | QLA Amplifier enable control |
 
 The QLA digital output configuration is auto-detected by the firmware (Rev 5+), and distinguishes between the bidirectional transceiver design (QLA Rev 1.4+) and the MOSFET open drain design (prior QLA versions). Note that an FPGA with firmware version less than 5 cannot control the digital outputs for QLA Rev 1.4+ because they are configured as inputs on power-up and the firmware must explicitly configure them as outputs.
 
@@ -277,14 +277,15 @@ A rotary switch is available on each FPGA controller board. Its value can be use
 ```
 
 ### Register 0: Status (Write)
-The status register can be written to enable/disable power and relays. The bits definitions are as follows:
+The status register can be written to enable/disable power and relays. Note that some fields are specific to the QLA (unused for dRAC).
+The bits definitions are as follows:
 
 |  Bit  | Description |
 |-----  |:------------|
 | 31-23  | Unused (0) |
-|    24  | 1 -> redetect digital output configuration (Rev 7+) |
-|    23  | 1 -> redetect I/O expander (Rev 8+, was unused mask for eth1394 mode, Rev 5-6 firmware) |
-|    22  | 1 -> redetect DAC type (Rev 8+, was unused eth1394 bit in Rev 5-6 firmware) |
+|    24  | 1 -> redetect QLA digital output configuration (Rev 7+) |
+|    23  | 1 -> redetect QLA I/O expander (Rev 8+, was unused mask for eth1394 mode, Rev 5-6 firmware) |
+|    22  | 1 -> redetect QLA DAC type (Rev 8+, was unused eth1394 bit in Rev 5-6 firmware) |
 |    21  | Mask for software reset/reboot |
 |    20  | Global reset (Rev 1-6), reboot (Rev 7+) |
 |    19  | Mask for power enable |
@@ -292,9 +293,9 @@ The status register can be written to enable/disable power and relays. The bits 
 |    17  | Mask for safety relay |
 |    16  | Safety relay control |
 | 15-12  | Unused (0)        |
-|  11-8  | Masks for amplifier enable |
+|  11-8  | Masks for QLA amplifier enable |
 |   7-4  | Unused (0) |
-|   3-0  | Amplifier enable control |
+|   3-0  | QLA Amplifier enable control |
 
 #### Enable / Disable Motor Power
 The Quad-Linear-Amplifier boards have two level power control. The FPGA can control the amplifier board’s motor voltage regulator chip to turn on/off the motor voltage power for the entire board. Also, a control pin is connected to each Op-Amp’s E/S pin, thus providing amplifier enable/disable control for each individual axis. The board level power is set by the power enable control bit, and the axis level power enable can be controlled by changing the amplifier enable bits. The indicator LED will be turned on if the corresponding axis is enabled.
@@ -619,13 +620,28 @@ Example: Sample potentiometer voltage quadlet read for Axis 3
 The analog input for Axis 3 is `Vm` = 0x047F × 0.00006866559 = 0.079 V. If the analog input is a potentiometer voltage, you will also need hardware specific information to convert the POT voltage into either translation or rotation units.
 
 ### Offset 1: DAC Motor Currents 
-For each axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output the commanded motor current. The relationship between DAC counts and commanded motor current is shown in the following table. 
 
-| DAC Counts | Motor Current |
-|----------  |:------------|
-|  0x0000    |   -6.25 A   |
-|  0x8000    |     0.00 A  |
-|  0xFFFF    |    +6.25    |
+For each QLA axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output the commanded motor current. The relationship between DAC counts and commanded motor current is shown in the following table. For QLA 1.5+, it is possible to use the DAC to specify motor voltage, instead of current. Also, QLA 1.5+ can use either 4xLTC2601 (1 per channel), or 1xLTC2064 quad DAC for all 4 channels. The dRAC uses PWM duty cycle, rather than a DAC, to specify either the commanded motor voltage or current.
+
+| DAC Counts | QLA Motor Current | QLA 1.5+ Motor Voltage |
+|            | (cur_ctrl = 1)    | (cur_ctrl = 0)         |
+|------------|:------------------|:-----------------------|
+|  0x0000    |   -6.25 A         |   -45.5 V              |
+|  0x8000    |     0.00 A        |     0.0 V              |
+|  0xFFFF    |    +6.25          |   +45.5 V              |
+
+Note that the above specified currents or voltages may be limited due to hardware, including the motor power supply voltage and the motor resistance.
+
+Firmware Rev 8+ register format for dRAC (TODO: Update for QLA):
+
+| Bit | Description |
+| --- | --- |
+| 31 | valid |
+| 30 | collect data |
+| 29 | axis enable |
+| 28 | axis enable mask |
+| 27-24 | control mode, 0=current; 1=voltage/duty cycle |
+| 23-0 | setpoint, left-aligned |
 
 Example: Set Axis 3 motor current to +254 mA
 

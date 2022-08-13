@@ -185,6 +185,9 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 | 4+Nm+4*Ne   | 24    | 42   |                |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  |
 |             |       |      |                    |                      |    ...              |    ...              |
 | 4+Nm+5*Ne-1 | 27    | 48  |                    |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) N  | [Encoder Running Counter](#offset-10-encoder-running-counter) Ne  |
+| 4+Nm+5*Ne   | 28    | 49  |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) 1 |
+|             |       |      |                    |                      |                     |    ...              |
+| 4+2*Nm+5*Ne-1 | 31  | 58   |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) Nm |
 
 ### 3.2 Block Write Packet Format
 

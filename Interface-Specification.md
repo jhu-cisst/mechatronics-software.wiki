@@ -775,9 +775,11 @@ See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 
 Starting with Firmware Version 8, this register contains the motor status. The format is:
 
-| 31-29      | 28            | 27-16      | 15-0       |
-|:----------:|:-------------:|:----------:|:-----------|
-| unused (0) | enabled (1)   | unused (0) | DAC output |
+| 31-29      | 28            | 27-17      | 19-16      | 15-0       |
+|:----------:|:-------------:|:----------:|:-----------|:-----------|
+| unused (0) | enabled (1)   | unused (0) | fault code | DAC output |
+
+Note that currently the fault code (bits 19-16) is only used for dRAC.
 
 ## 6. Encoder Velocity
 

@@ -40,7 +40,7 @@
 	- [Offset 10: Encoder Running Counter](#offset-10-encoder-running-counter)
 	- [Offset 12: Motor Status](#offset-12-motor-status)
 - [6. Encoder Velocity](#6-encoder-velocity)
-- [7. PROM 25AA128 (QLA)](#7-prom-25aa128-qla)
+- [7. PROM 25AA128](#7-prom-25aa128)
 	- [7.1 About](#71-about)
 	- [7.2 Sending Commands](#72-sending-commands)
 	- [7.3 Block Read & Write](#73-block-read--write)
@@ -62,7 +62,7 @@ Firewire defines a 48-bit address field, but the FPGA uses only the lowest 16 bi
 | `ADDR_MAIN`     | 0000 (0)   | Board and device (channel) registers | Real-Time Block |
 | `ADDR_HUB`      | 0001 (1)   |                            | Broadcast Transfers |
 | `ADDR_PROM`     | 0010 (2)   |                            | FPGA PROM address space |
-| `ADDR_PROM_QLA` | 0011 (3)   |                            | QLA PROM address space |
+| `ADDR_PROM_QLA` | 0011 (3)   |                            | QLA (or dRAC) PROM address space |
 | `ADDR_ETH`      | 0100 (4)   |                            | Ethernet debug address space (Rev 6+) |
 | `ADDR_FW`       | 0101 (5)   |                            | Firewire debug address space (Rev 6+) |
 | `ADDR_DS`       | 0110 (6)   |                            | Dallas 1-wire memory (dV instrument) (Rev 7+) |
@@ -818,7 +818,7 @@ quarter-cycle period that occurred four cycles earlier (Q5).
 Note that a full-cycle measurement is from one encoder edge to the next edge of the same type, whereas a quarter-cycle
 measurement is from one encoder edge to the next encoder edge. Details are provided in the above paper.
 
-## 7. PROM 25AA128 (QLA)
+## 7. PROM 25AA128
 ### 7.1 About
 The 25AA128 is a 128 kb PROM installed on the QLA with a page size of 64 bytes. It supports a list of standard commands: 
 

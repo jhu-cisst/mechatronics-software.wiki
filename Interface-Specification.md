@@ -49,7 +49,10 @@
 - [Navigation](#navigation)
 
 ## 1. Overview 
-The FPGA interface is based on the IEEE-1394 (Firewire) protocol, which
+
+This page documents the interface between the Control PC and the FPGA1394 board inside the dVRK controller (with QLA) or dVRK-Si controller (with dRAC). This interface was originally implemented via IEEE-1394 (Firewire) but is now also implemented via Ethernet (UDP).
+
+The IEEE-1394 (Firewire) protocol
 supports two types of data transfer: Quadlet Transfer and Block Transfer. For quadlet transfers, a quadlet packet with address field is sent to the FGPA and the FGPA will either send the requested data back for the read case or have the write request executed. The quadlet transfer is often used for debugging or initialization of the FPGA connection. Because only one 32-bit register of the specified channel can be read or written, the quadlet transfer is not appropriate for reading and sending data in the robot servo control thread for performance reasons. In contrast, the block transfer supports reads and writes to a few key registers for all channels at one time.
 
 Firewire defines a 48-bit address field, but the FPGA uses only the lowest 16 bits, with the most significant 4 bits (15-12) defining a sub-address space as follows (for Firmware Rev 4+):
@@ -117,7 +120,8 @@ Following are details for the sub-addresses:
 All of the I/O resources are directly accessible by software via quadlet transfers, with the desired device specified by an appropriate value in the address field of the packet header. In all cases, the FPGA checks the destination ID field in the packet header and only acts if the value matches the local node ID, which is automatically assigned by the physical layer. Furthermore, it only acts if the specified transaction code is supported. Otherwise packets are considered inapplicable to the node and are silently ignored. When active, the FPGA reads data from or writes data to intermediate buffers.
 
 The address field for quadlet transfers is interpreted as follows: bits 7-4 address a channel, while bits 0-4 address a device on that channel. The address map is listed in the table below. One detail of note is that channel devices begin at channel address 1, as channel address 0 specifies the global I/O module, whose address map is also shown in the table.
-Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface specification has been defined to accommodate up to 15 channels. Detailed description of each register is available below.
+Although the Quad Linear Amplifier (QLA) has only 4 channels, this interface specification has been defined to accommodate up to 15 channels. This enables the protocol to work with the dRAC, which has 10 channels (more specifically, it has 10 motor channels and 7 encoder channels).
+Detailed description of each register is available below.
 
 |  Bits 7-4  | Bits 3-0 | Description (Read) | Description (Write) |
 |--------  |:------------|:-----------|:-------------|
@@ -204,7 +208,7 @@ Valid: Most significant bit (Bit 31) must be set to 1; otherwise, firmware will 
 
 Board-id: Bits 27-24 must be set to board-id (prior to Firmware Rev 8); otherwise, firmware will ignore the motor current (this safety check was introduced for the broadcast write)
 
-\* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command. The Rev 7 firmware includes this field, but only sends the lower 20 bits, which are the ones used for power and relay control (the upper 12 bits are set to 0).
+\* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command. The Rev 7+ firmware includes this field, but only sends the lower 20 bits, which are the ones used for power and relay control (the upper 12 bits are set to 0).
 
 ### 3.3 Timestamp
 
@@ -229,7 +233,7 @@ meaning for each bit is shown in the following table.
 
 |  Bit  | Description |
 |-----  |:------------|
-| 31-28 | Number of channels (4) |
+| 31-28 | Number of channels (4 for QLA) |
 | 27-24 | Rotary Switch     |
 |    23 | Watchdog Timeout  |
 |    22 | DAC type, 0=4xLTC2601, 1=1xLTC2604 (Rev 8+ firmware; was unused eth1394 bit in Rev 5-6 firmware) |
@@ -426,7 +430,7 @@ Quadlet read from 0x07 will return the FPGA_QLA firmware version.
 
 ### Register 8: PROM Status/Command
 
-The FPGA board contains a M25P16 PROM that stores the Firmware. Memory after the firmware image can be used
+The FPGA board (Rev 1.x or 2.x) contains a M25P16 PROM that stores the Firmware. Memory after the firmware image can be used
 to store additional information. Currently, PROM address 001FFF00 is used to store the string "FPGA" followed
 by a space and the board serial number.
 
@@ -490,7 +494,7 @@ For Firmware Rev 7+, the Ethernet IP address (as a 32-bit number) can be set by 
 
 ### Register 12: KSZ8851 (Ethernet)
  
-KSZ8851 is a 10/100 Mbps Ethernet controller chip that exists on FPGA V2.0+. For Firmware Rev 5+, the FireWire interface can be used to access the KSZ8851 chip, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
+KSZ8851 is a 10/100 Mbps Ethernet controller chip that exists on FPGA V2.x. For Firmware Rev 5+, the FireWire interface can be used to access the KSZ8851 chip, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
 
 Write to the FPGA register located at 0x0C (12) to issue a Read/Write to an Ethernet chip register. Then, read back the result from 0x0C. 
 

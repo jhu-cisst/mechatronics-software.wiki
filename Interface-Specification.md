@@ -38,6 +38,7 @@
 	- [Offset 8: Digital Output Control](#offset-8-digital-output-control)
 	- [Offset 9: Encoder Accel Q5](#offset-9-encoder-accel-q5)
 	- [Offset 10: Encoder Running Counter](#offset-10-encoder-running-counter)
+	- [Offset 12: Motor Status](#offset-12-motor-status)
 - [6. Encoder Velocity](#6-encoder-velocity)
 - [7. PROM 25AA128 (QLA)](#7-prom-25aa128-qla)
 	- [7.1 About](#71-about)
@@ -737,6 +738,14 @@ Starting with Firmware Version 7, this register contains the value of the runnin
 which provides the amount of time that has elapsed since the last measured encoder period.
 
 See the [Encoder Velocity](#6-encoder-velocity) section for more information.
+
+### Offset 12: Motor Status
+
+Starting with Firmware Version 8, this register contains the motor status. The format is:
+
+| 31-29      | 28            | 27-16      | 15-0       |
+|:----------:|:-------------:|:----------:|:-----------|
+| unused (0) | enabled (1)   | unused (0) | DAC output |
 
 ## 6. Encoder Velocity
 

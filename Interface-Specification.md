@@ -820,7 +820,7 @@ measurement is from one encoder edge to the next encoder edge. Details are provi
 
 ## 7. PROM 25AA128
 ### 7.1 About
-The 25AA128 is a 128 kb PROM installed on the QLA with a page size of 64 bytes. It supports a list of standard commands: 
+The 25AA128 is a 128 kb PROM installed on the companion board (QLA or dRAC) with a page size of 64 bytes. It supports a list of standard commands:
 
 | Command    | Description |
 |----------  |:------------|

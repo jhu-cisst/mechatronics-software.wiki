@@ -191,16 +191,18 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 
 ### 3.2 Block Write Packet Format
 
-| Quadlet (N=4) |  Field                |
-|:-------------:|---------------------- |
-|    0          | Valid, Board-id, [Motor Current 1](#offset-1-dac-motor-currents) |
-|               |    ...                |
-|    3          | Valid, Board-id, [Motor Current N](#offset-1-dac-motor-currents) |
-|    4          | [Power / Relay Control](#register-0-status-write) (*) |
+| Quadlet       |  QLA  |  dRAC |  Field (Rev 1-7)      |   Field (Rev 8)    |
+|:-------------:|-------|-------|---------------------- |--------------------|
+|    0          |   0   |   0   | Valid, Board-id, [Motor Current 1](#offset-1-dac-motor-currents) | Header (board-id, num-quadlets) |
+|    1          |   1   |   1   | Valid, Board-id, [Motor Current 2](#offset-1-dac-motor-currents) | Valid, [Motor Current 1](#offset-1-dac-motor-currents) |
+|               | ...   | ...   |    ...                |    ...                |
+|    Nm-1       |   3   |   9   | Valid, Board-id, [Motor Current N](#offset-1-dac-motor-currents) | Valid, [Motor Current Nm-1](#offset-1-dac-motor-currents) |
+|    Nm         | [Power / Relay Control](#register-0-status-write) (*) | Valid, [Motor Current Nm](#offset-1-dac-motor-currents) |
+|    Nm+1       |   4   |  10   |                       |  [Power / Relay Control](#register-0-status-write) |
 
 Valid: Most significant bit (Bit 31) must be set to 1; otherwise, firmware will ignore the motor current
 
-Board-id: Bits 27-24 must be set to board-id; otherwise, firmware will ignore the motor current (this safety check was introduced for the broadcast write)
+Board-id: Bits 27-24 must be set to board-id (prior to Firmware Rev 8); otherwise, firmware will ignore the motor current (this safety check was introduced for the broadcast write)
 
 \* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command. The Rev 7 firmware includes this field, but only sends the lower 20 bits, which are the ones used for power and relay control (the upper 12 bits are set to 0).
 

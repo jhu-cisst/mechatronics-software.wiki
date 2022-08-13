@@ -197,8 +197,8 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 |    1          |   1   |   1   | Valid, Board-id, [Motor Current 2](#offset-1-dac-motor-currents) | Valid, [Motor Current 1](#offset-1-dac-motor-currents) |
 |               | ...   | ...   |    ...                |    ...                |
 |    Nm-1       |   3   |   9   | Valid, Board-id, [Motor Current N](#offset-1-dac-motor-currents) | Valid, [Motor Current Nm-1](#offset-1-dac-motor-currents) |
-|    Nm         | [Power / Relay Control](#register-0-status-write) (*) | Valid, [Motor Current Nm](#offset-1-dac-motor-currents) |
-|    Nm+1       |   4   |  10   |                       |  [Power / Relay Control](#register-0-status-write) |
+|    Nm         |   4   |  10   |[Power / Relay Control](#register-0-status-write) (*) | Valid, [Motor Current Nm](#offset-1-dac-motor-currents) |
+|    Nm+1       |   5   |  11   |                       |  [Power / Relay Control](#register-0-status-write) |
 
 Valid: Most significant bit (Bit 31) must be set to 1; otherwise, firmware will ignore the motor current
 

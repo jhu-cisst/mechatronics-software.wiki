@@ -534,20 +534,36 @@ Example: Read KSZ8851 Chip ID (CID)
 
 ### Register 13: Dallas Chip
 
-Starting with Firmware Rev 7, this register contains information related to the one-wire interface to the Dallas DS2505 chip (e.g., inside da Vinci instruments). This interface is hard-coded to use DOUT3. Since the one-wire interface requires bidirectional control, it is necessary to have QLA Version 1.4+. The firmware automatically detects the dout configuration; if bidirectional I/O is available, the `dout_cfg` bit below (bit 3) is set to 1.
+Starting with Firmware Rev 7, this register contains information related to the one-wire interface to the Dallas DS2505 chip (e.g., inside da Vinci instruments).
+This register is only used for the QLA, since the dRAC obtains the instrument information via an LVDS interface.
+For the QLA, there are two options to interface to the DS2505 chip: (1) a direct 1-wire interface, and (2) via serial communication to a DS2480B driver chip, either on the dMIB or on an attached "dongle".
+The direct 1-wire interface is hard-coded to use DOUT3, and since it requires bidirectional control, it is necessary to have QLA Version 1.4+. The firmware automatically detects the dout configuration; if bidirectional I/O is available, the `dout_cfg` bit below (bit 3) is set to 1.
+For the DS2480B interface, the FPGA uses DOUT3 to send data to the DS2480B and POSLIM3 to receive data from the DS2480B.
+Firmware Rev 8+ auto-detects whether the DS2480B is present and sets the `useDS2480B` bit as described below.
+With Firmware Rev 7, it is only possible to use the direct 1-wire interface.
 
 Following is the format for reading the register:
+
+Firmware Rev 7:
 
 | 31-24       | 23-16      | 15-12      | 11-8       | 7-4            |  3         | 2-1   | 0       |
 |:-----------:|:----------:|:----------:|:----------:|:--------------:|:----------:|:-----:|:-------:|
 | family code | rise time  | unused (0) | next state | current state  |  dout_cfg  | reset | enabled |
+
+Firmware Rev 8+:
+
+| 31-24       | 23-16      | 15          | 14         | 13         | 12-9       |  8-4           |  3         | 2-1   | 0       |
+|:-----------:|:----------:|:-----------:|:----------:|:----------:|:----------:|:--------------:|:----------:|:-----:|:-------:|
+| family code | rise time  | useDS2480B  | unused (0) | idle       | unused (0) | current state  |  dout_cfg  | reset | enabled |
 
 Descriptions of the register fields are as follows:
 
 | Field         | Description   |
 |:--------------|:--------------|
 | family code   | Family code read from the chip (0x0B for DS2505) |
-| rise time     | Measured rise time, after chip reset, 20.345 nsec/bit |
+| rise time     | Measured rise time, after chip reset, 20.345 nsec/bit (if !useDS2480B) |
+| useDS2480B    | 1 if using autodetected DS2480B driver chip |
+| busy          | 1 if firmware state machine is idle (Firmware Rev 8+) |
 | next state    | Next state for state machine (debugging) |
 | current state | Current state for state machine (debugging) |
 | dout_cfg      | 1 if bidirectional I/O available (QLA 1.4+) |
@@ -561,11 +577,21 @@ Descriptions of the register fields are as follows:
 | 2             | Failed: 1-wire did not rise within 5 usec after reset |
 | 3             | Failed: no ack (low pulse within 300 usec) from DS2505 |
 
+Note that the `current state` field is 4-bits in Rev 7 and 5-bits in Rev 8+. For Rev 7, the host PC had to check this field
+to determine if the state machine was idle (`current state` = 0) or busy (`current state` non-zero).
+For Rev 8+, the host PC can instead check the `busy` bit.
+
+Bits 23-16 contain the measured rise time when using the direct 1-wire interface. When using the DS2480B driver, this field
+contains the most recently received input byte (for debugging).
+
 Following is the format for writing the register:
 
-| 31-27      | 26-16            | 15-2       | 1-0     |
-|:----------:|:----------------:|:----------:|:--------|
-| unused (0) | address (0-2047) | unused (0) | command |
+| 31-27      | 26-16            | 15-4       | 3         | 2          | 1-0       |
+|:----------:|:----------------:|:----------:|:---------:|:----------:|:----------|
+| unused (0) | address (0-2047) | unused (0) | block_end | unused (0) | command   |
+
+The `block_end` bit is only present in Firmware Rev 8+ and must be used to indicate the end of a block write for
+the DS2480B interface.
 
 The command values are:
 

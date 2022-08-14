@@ -157,9 +157,9 @@ Detailed description of each register is available below.
 
 This section documents the Real-Time Block Transfers that are used for motor control. The Control PC obtains feedback data by performing [Block Read](#31-block-read-packet-format), computes the control signals (motor currents) and then performs a [Block Write](#32-block-write-packet-format). The Real-Time Block Transfers are performed by writing to `ADDR_MAIN` (0). Note that only bits 15-12 must be set to 0 (the FPGA firmware ignores bits 11-0), but by convention an address of 0 should be used.
 
-The following tables depict the block read and write packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware was originally designed to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written. Starting with Firmware Rev 8, and the introduction of the dRAC (dVRK-Si), write blocks are no longer fixed size and therefore it contains a header quadlet that specifies the block length (in quadlets).
+The following tables depict the block read and write packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware was originally designed to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus, the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written. Starting with Firmware Rev 8, and the introduction of the dRAC (dVRK-Si), the write block is no longer fixed size and therefore it contains a header quadlet that specifies the block length (in quadlets).
 
-Please note that N (number of axes/channels) is chosen to be 4 for the QLA, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7+) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7). Starting with Firmware Version 8, N is replaced by Nm (number of motors) and Ne (number of encoders). For the QLA, Nm = Ne = 4, but for the dRAC, Nm = 10, Ne = 7.
+Please note that N (number of axes/channels) is chosen to be 4 for the QLA, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7). Starting with Firmware Version 8, N is replaced by Nm (number of motors) and Ne (number of encoders). For the QLA, Nm = Ne = 4, but for the dRAC, Nm = 10, Ne = 7.
 
 Block reads/writes are also performed for other purposes, such as reading/writing the FPGA PROM, QLA PROM, and Dallas 1-wire memory, which are described elsewhere.
 
@@ -298,7 +298,7 @@ The bits definitions are as follows:
 |   3-0  | QLA Amplifier enable control |
 
 #### Enable / Disable Motor Power
-The Quad-Linear-Amplifier boards have two level power control. The FPGA can control the amplifier board’s motor voltage regulator chip to turn on/off the motor voltage power for the entire board. Also, a control pin is connected to each Op-Amp’s E/S pin, thus providing amplifier enable/disable control for each individual axis. The board level power is set by the power enable control bit, and the axis level power enable can be controlled by changing the amplifier enable bits. The indicator LED will be turned on if the corresponding axis is enabled.
+The QLA and dRAC boards have two level power control. The FPGA can control the amplifier board’s motor voltage regulator chip to turn on/off the motor voltage power for the entire board. For the QLA, a control pin is connected to each Op-Amp’s E/S pin, thus providing amplifier enable/disable control for each individual axis. Similarly,the dRAC has a signal to enable/disable each amplifier. The board level power is set by the power enable control bit, and the axis level power enable can be controlled by changing the amplifier enable bits. The indicator LED will be turned on if the corresponding axis is enabled.
 
 ```sh
  Example 1: Enable board level power (bit_19 = 1 bit_18 = 1)
@@ -321,7 +321,7 @@ The Quad-Linear-Amplifier boards have two level power control. The FPGA can cont
 
 #### Enable / Disable RELAY 
 
-One relay is built in each QLA boards as a safety feature, which can be controlled by RELAY_ON signal from FPGA chip. The following examples show how to enable, disable and check relay. Let's assume, there is only one FPGA_QLA board set connected and has default node id (0).
+One relay is built in each QLA or dRAC board as a safety feature, which can be controlled by RELAY_ON signal from FPGA chip. The following examples show how to enable, disable and check the relay. Let's assume there is only one FPGA_QLA board set connected and has default node id (0).
 
 ```sh
  Example 1: Enable RELAY (Mask bit_17 = 1, Control bit_16 = 1)
@@ -346,7 +346,7 @@ programmed.
 
 ### Registers 1-2: Physical Layer Chip Read and Write
 Access to the IEEE-1394 (Firewire) Physical Layer (PHY) chip is an advanced feature (use with caution).
-Send command through Control Register (1) and Read from Data Register (2).
+Send a command through Control Register (1) and Read from Data Register (2).
 
 ``` sh
  # 0x01: phy ctrl 0x02: phy data
@@ -384,10 +384,10 @@ A 16-bit watchdog is available on each FPGA board. The watchdog counter will be 
     0x514C4131
 ```
 
-Quadlet read from 0x04 will return FPGA_QLA hardware version. Right now the hardware version is 1, so the return value 0x514C4131 = "QLA1" (ASCII). 
+Quadlet read from 0x04 will return the hardware version. For the QLA, the return value is 0x514C4131 = "QLA1" (ASCII). For the dRAC, the return value is 0x64524131 = "dRA1" (ASCII).
 
 ### Register 5: Temperature
-The quadlet transfer with address 0x05 will read the two MAX6576 temperature sensors that are located on the motor power amplifier heat sink. Bits 0-7 and 8-15 give the readings from sensors one and two, respectively. Dividing each reading by 2 gives the temperature in degrees Celsius.
+The quadlet transfer with address 0x05 will read the two MAX6576 temperature sensors that are located on the QLA motor power amplifier heat sink. Bits 0-7 and 8-15 give the readings from sensors one and two, respectively. Dividing each reading by 2 gives the temperature in degrees Celsius.
 
 Example: Quadlet temperature read, T1 = 0x3F/2 = 31.5 deg  T2 = 0x3D/2 = 30.5 deg
 
@@ -436,13 +436,13 @@ Example 2: Set DOUT2 to 0
     0x00000001
 ```
 
-Quadlet read from 0x07 will return the FPGA_QLA firmware version.
+Quadlet read from 0x07 will return the firmware version.
 
 ### Register 8: PROM Status/Command
 
 The FPGA board (Rev 1.x or 2.x) contains a M25P16 PROM that stores the Firmware. Memory after the firmware image can be used
 to store additional information. Currently, PROM address 001FFF00 is used to store the string "FPGA" followed
-by a space and the board serial number.
+by a space and the board serial number. FPGA Rev 3.x does not contain this PROM.
 
 When writing to this register, the 8 MSB are the Command (see table below) and the 24 LSB are the PROM address.
 

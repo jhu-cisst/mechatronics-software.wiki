@@ -664,8 +664,8 @@ Firmware Rev 8+ register format for dRAC (TODO: Update for QLA):
 | --- | --- |
 | 31 | valid |
 | 30 | collect data |
-| 29 | axis enable |
-| 28 | axis enable mask |
+| 29 | axis enable mask |
+| 28 | axis enable |
 | 27-24 | control mode, 0=current; 1=voltage/duty cycle |
 | 23-0 | setpoint, left-aligned |
 

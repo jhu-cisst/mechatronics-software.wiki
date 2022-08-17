@@ -801,11 +801,29 @@ See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 
 Starting with Firmware Version 8, this register contains the motor status. The format is:
 
-| 31-29      | 28            | 27-20      | 19-16      | 15-0       |
-|:----------:|:-------------:|:----------:|:-----------|:-----------|
-| unused (0) | enabled (1)   | unused (0) | fault code | DAC output |
+assign motor_status = { 3'b000, ~amp_disable, ctrl_mode, 3'd0, cur_ctrl,
+                        cur_ctrl_error, disable_f_error, safety_amp_disable, amp_fault_fb,
+                        cur_cmd};
 
-Note that currently the fault code (bits 19-16) is only used for dRAC.
+| 31-29      | 28            | 27-24        | 23-21      | 20       | 19-16      | 15-0       |
+|:----------:|:-------------:|:------------:|:----------:|:--------:|:----------:|:----------:|
+| unused (0) | enabled (1)   | control mode | unused (0) | cur_ctrl | fault code | DAC output |
+
+The `control mode` reflects the control mode set via [Offset 1](#offset-1-dac-motor-currents).
+The default value is 0 (current control).
+
+The `cur_ctrl` bit is used for QLA 1.5+ to indicate whether the amplifier is configured for
+current control with analog motor current feedback (1), or for voltage control (2).
+
+The `fault code` has different values for QLA and dRAC. For QLA, the following bitmask is defined:
+
+| Bit | Meaning |
+|:---:|:--------|
+| 19  | 1 -> error setting current control output (QLA 1.5+) |
+| 18  | 1 -> error disabling follower op amp (QLA 1.5+)      |
+| 17  | 1 -> disabled due to motor current safety check      |
+| 16  | 1 -> amplifier fault (e.g., thermal shutdown)        |
+
 
 ## 6. Encoder Velocity
 

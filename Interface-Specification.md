@@ -658,16 +658,16 @@ For each QLA axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output th
 
 Note that the above specified currents or voltages may be limited due to hardware, including the motor power supply voltage and the motor resistance.
 
-Firmware Rev 8+ register format for dRAC (TODO: Update for QLA):
+Firmware Rev 8+ register format:
 
 | Bit | Description |
 | --- | --- |
-| 31 | valid |
+| 31 | valid (setpoint mask) |
 | 30 | collect data |
 | 29 | axis enable mask |
 | 28 | axis enable |
 | 27-24 | control mode, 0=current; 1=voltage/duty cycle |
-| 23-0 | setpoint, left-aligned |
+| 23-0 | setpoint, right-aligned |
 
 Example: Set Axis 3 motor current to +254 mA
 

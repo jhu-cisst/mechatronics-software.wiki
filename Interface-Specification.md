@@ -24,7 +24,7 @@
 	- [Register 9: PROM Result](#register-9-prom-result)
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
 	- [Register 11: IP address](#register-11-ip-address)
-	- [Register 12: KSZ8851 (Ethernet)](#register-12-ksz8851-ethernet)
+	- [Register 12: Ethernet Debug](#register-12-ethernet-debug)
 	- [Register 13: Dallas chip interface](#register-13-dallas-chip)
 - [5. Channel Register (Offset) Descriptions](#5-channel-register-offset-descriptions)
 	- [Offset 0: ADC Motor Current and Analog Input](#offset-0-adc-feedback)
@@ -38,6 +38,7 @@
 	- [Offset 8: Digital Output Control](#offset-8-digital-output-control)
 	- [Offset 9: Encoder Accel Q5](#offset-9-encoder-accel-q5)
 	- [Offset 10: Encoder Running Counter](#offset-10-encoder-running-counter)
+	- [Offset 11: Motor Config](#offset-11-motor-config)
 	- [Offset 12: Motor Status](#offset-12-motor-status)
 - [6. Encoder Velocity](#6-encoder-velocity)
 - [7. PROM 25AA128](#7-prom-25aa128)
@@ -147,13 +148,13 @@ Detailed description of each register is available below.
 | | 3 | Unused |
 | | 4 | [Quadrature Encoder Preload](#offset-4-encoder-preload) |
 | | 5 | [Quadrature Encoder Data](#offset-5-encoder-counts) |
-| | 6 | Encoder Period Data Register |
-| | 7 | Encoder Quarter 1 Data Register |
+| | 6 | [Encoder Period Data Register](#offset-6-encoder-velocity-dt) |
+| | 7 | [Encoder Quarter 1 Data Register](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) |
 | | 8 | [Digital OUT High/Low period](#offset-8-digital-output-control) |
-| | 9 | Encoder Quarter 5 Data Register |
-| | 10 | Encoder Running Counter (Rev 7+) |
-| | 11 | Motor Configuration Register (Rev 8+) |
-| | 12 | Motor Status Register (Rev 8+) |
+| | 9 | [Encoder Quarter 5 Data Register](#offset-9-encoder-accel-q5) |
+| | 10 | [Encoder Running Counter (Rev 7+)](#offset-10-encoder-running-counter) |
+| | 11 | [Motor Configuration Register (Rev 8+)](#offset-11-motor-config) |
+| | 12 | [Motor Status Register (Rev 8+)](#offset-12-motor-status) |
 | | 13-15 | Unused |
 
 
@@ -419,9 +420,12 @@ A 16-bit watchdog is available on each FPGA board. The watchdog counter will be 
 ```
 
 Quadlet read from 0x04 will return the hardware version. For the QLA, the return value is 0x514C4131 = "QLA1" (ASCII). For the dRAC, the return value is 0x64524131 = "dRA1" (ASCII).
+For the DQLA, the return value is 0x44514C41 = "DQLA" (ASCII).
 
 ### Register 5: Temperature
-The quadlet transfer with address 0x05 will read the two MAX6576 temperature sensors that are located on the QLA motor power amplifier heat sink. Bits 0-7 and 8-15 give the readings from sensors one and two, respectively. Dividing each reading by 2 gives the temperature in degrees Celsius.
+The quadlet transfer with address 0x05 will read the MAX6576 temperature sensors that are located on the QLA motor power amplifier heat sink. Bits 0-7 and 8-15 give the readings from sensors one and two, respectively, on the QLA (or QLA 1 in the DQLA setup). For the DQLA, bits 16-23 and 24-31 give the readings from sensors one and two, respectively, on QLA 2.
+Dividing each reading by 2 gives the temperature in degrees Celsius.
+Note that for the QLA, the upper 16-bits are used for Data Collection Status (described below).
 
 Example: Quadlet temperature read, T1 = 0x3F/2 = 31.5 deg  T2 = 0x3D/2 = 30.5 deg
 
@@ -429,7 +433,7 @@ Example: Quadlet temperature read, T1 = 0x3F/2 = 31.5 deg  T2 = 0x3D/2 = 30.5 de
  ~@: ./quad1394 5
     0x003D3F
 ```
-#### Register 5 (MSW): Data Collection Status (Rev 7+)
+#### Register 5 (MSW): Data Collection Status (Rev 7+, QLA only)
 
 Starting with Firmware Rev 7, the most significant word (upper 16 bits) of Register 5 contains the data collection status. For previous versions of Firmware, this field is 0.  The format is the following (where bit 15 is the most-significant bit of the word, which is the same as bit 31 of the quadlet):
 
@@ -449,7 +453,7 @@ A quadlet write to address 0x06 will change the state of the digital outputs tha
 | Unused     | Mask      | Value    |
 
 It is necessary to set the Mask bit to 1 to be able to set the corresponding digital output to the specified Value.
-Because the QLA has 4 digital outputs, Mask bits 15-12 and Value bits 7-4 are not currently used.
+For the QLA, Mask bits 15-12 and Value bits 7-4 are not used. For the DQLA, they are used to set the digital outputs for QLA 2.
 
 Reading from address 0x06 returns the current values of the digital outputs (there are no mask bits).
 
@@ -511,15 +515,19 @@ Once the software confirms that bytes are available, a block read is performed t
 * For a Read Identification command (9F), it returns the first 3 bytes of the Chip ID.
 
 ### Register 10: Digital Input/Output Value
-Read current digital input/output from address 0x0A. Note this data is also available in block transfer. The return value includes _v-fault_, _enc-a_, _enc-b_, _enc-i_, _dout_, _nlim_, _plim_, _home_ values as detailed in the following table. Note, high bit number always maps to high axis number. For example, data[3] is home for axis 4. 
+Read current digital input/output from address 0x0A. Note tha this data is also available in block transfer.
+The digital inputs are hardware-specific and vary between the QLA, DQLA and dRAC.
+Note that the high bit number always maps to high axis number. For example, data[3] is home for axis 4 on the QLA.
 
 ```sh
 # read digital input/output value
  ~@: ./quad1394 0x0A
 ```
 
-|  Bit  | Description |
-|-----  |:------------|
+The following tables define the bits for the QLA and DQLA. Note that the lowest 16-bits are the same for QLA and DQLA.
+
+|  Bit   | Description (QLA) |
+|------- |:------------------|
 |    31  | V-Fault (short in encoder circuit) |
 |    30  | Unused (0) |
 |    29  | Waveform table active (Firmware Rev 7+) |
@@ -532,13 +540,27 @@ Read current digital input/output from address 0x0A. Note this data is also avai
 |   7-4  | Positive Limit |
 |   3-0  | Home Limit|
 
+|  Bit   | Description (DQLA) |
+|--------|:-------------------|
+| 31-28  | Digital Output (QLA 2) |
+| 27-24  | Negative Limit (QLA 2) |
+| 23-20  | Positive Limit (QLA 2) |
+| 19-16  | Home Limit (QLA 2)     |
+| 15-12  | Digital Output (QLA 1) |
+|  11-8  | Negative Limit (QLA 1) |
+|   7-4  | Positive Limit (QLA 1) |
+|   3-0  | Home Limit (QLA 1)     |
+
 ### Register 11: IP Address
 
 For Firmware Rev 7+, the Ethernet IP address (as a 32-bit number) can be set by writing to address 0x0B (11) and the current IP address can be obtained by reading address 0x0B (11). On power-up, the FPGA initializes the IP address to 0xffffffff.
 
-### Register 12: KSZ8851 (Ethernet)
+### Register 12: Ethernet Debug
  
-KSZ8851 is a 10/100 Mbps Ethernet controller chip that exists on FPGA V2.x. For Firmware Rev 5+, the FireWire interface can be used to access the KSZ8851 chip, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
+
+This register provides access to the low-level Ethernet hardware, which is the KSZ8851 10/100 Mbps Ethernet controller chip on FPGA V2.x
+or the two RTL8211F Ethernet PHY chips on FPGA V3.x.
+For Firmware Rev 5+, the FireWire interface can be used to access the KSZ8851 chip, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
 
 Write to the FPGA register located at 0x0C (12) to issue a Read/Write to an Ethernet chip register. Then, read back the result from 0x0C. 
 
@@ -831,13 +853,26 @@ which provides the amount of time that has elapsed since the last measured encod
 
 See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 
+### Offset 11: Motor Config
+
+Starting with Firmware Version 8, this register contains the motor configuration.
+
+For the QLA and DQLA, the lowest 8 bits specify the delay (resolution of 20.83 us) between
+enabling the follower and leader OPA549 op amps. This is only relevant for QLA 1.5+, because
+prior versions of the QLA permanently enabled the follower op amp to avoid transients during
+power up. If the delay is too short, these transients will cause the robot motors to jerk
+during startup. The default delay value is 120, which is 2.5 ms.
+
 ### Offset 12: Motor Status
 
 Starting with Firmware Version 8, this register contains the motor status. The format is:
 
-| 31-29      | 28            | 27-24        | 23-21      | 20       | 19-16      | 15-0       |
-|:----------:|:-------------:|:------------:|:----------:|:--------:|:----------:|:----------:|
-| unused (0) | enabled (1)   | control mode | unused (0) | cur_ctrl | fault code | DAC output |
+| 31-30      | 29            | 28            | 27-24        | 23-21      | 20       | 19-16      | 15-0       |
+|:----------:|:-------------:|:-------------:|:------------:|:----------:|:--------:|:----------:|:----------:|
+| unused (0) | requested (1) | enabled (1)   | control mode | unused (0) | cur_ctrl | fault code | DAC output |
+
+The `requested` bit (QLA/DQLA only) indicates that the host has requested the motor amplifier to be enabled, whereas the `enabled` bit
+indicates whether the amplifier is actually enabled.
 
 The `control mode` reflects the control mode set via [Offset 1](#offset-1-dac-motor-currents).
 The default value is 0 (current control).
@@ -845,7 +880,7 @@ The default value is 0 (current control).
 The `cur_ctrl` bit is used for QLA 1.5+ to indicate whether the amplifier is configured for
 current control with analog motor current feedback (1), or for voltage control (0).
 
-The `fault code` has different values for QLA and dRAC. For QLA, the following bitmask is defined:
+The `fault code` has different values for QLA/DQLA and dRAC. For QLA/DQLA, the following bitmask is defined:
 
 | Bit | Meaning |
 |:---:|:--------|
@@ -894,7 +929,9 @@ measurement is from one encoder edge to the next encoder edge. Details are provi
 
 ## 7. PROM 25AA128
 ### 7.1 About
-The 25AA128 is a 128 kb PROM installed on the companion board (QLA or dRAC) with a page size of 64 bytes. It supports a list of standard commands:
+The 25AA128 is a 128 kb PROM installed on the companion board (QLA or dRAC) with a page size of 64 bytes.
+The DQLA interfaces to two QLAs, so it uses channels 1 and 2 to specify which PROM to access (the QLA and dRAC
+can use channel 0). The channel number is specified in address bits 7-4. The PROM supports a list of standard commands:
 
 | Command    | Description |
 |----------  |:------------|

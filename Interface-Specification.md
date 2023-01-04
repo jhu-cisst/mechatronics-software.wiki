@@ -260,8 +260,8 @@ The meaning for each bit is shown in the following table. Note that many fields 
 |    18 | Board-specific     | Power enable control | | |
 |    17 | Board-specific     | Safety relay status  | | |
 |    16 | Board-specific     | Safety relay control | | |
-|    15 | Board-specific     | Motor power fault (Rev 6+, with QLA 1.4+) | | |
-|    14 | Board-specific     | Safety circuit voltage present (Rev 8+, with QLA 1.5+) | | |
+|    15 | Board-specific     | Motor power fault (Rev 6+) | | |
+|    14 | Board-specific     | Safety circuit (Rev 8+) | | |
 |    13 | Board-specific     | Unused (0)           | | |
 |    12 | Board-specific     | QLA I/O expander present (Rev 8+) | | |
 |  11-8 | Board-specific     | QLA amp status       | | |
@@ -273,6 +273,8 @@ The meaning for each bit is shown in the following table. Note that many fields 
 |:------------|:------------|
 | DAC type    | 0=4xLTC2601, 1=1xLTC2604 |
 | DOUT config | 0=MOSFET, 1=Bidirectional |
+| Motor power fault | 1=motor power fault detected (Rev 6+, with QLA 1.4+) |
+| Safety circuit | 1=safety circuit voltage present (Rev 8+, with QLA 1.5+) |
 | QLA amp status | 0=fault, 1=enabled (deprecated in Rev 8+, use Motor Status register instead) |
 | QLA amp safety | 1=amplifiers disabled due to feedback current check (deprecated in Rev 8+, use Motor Status register instead) |
 | QLA amp enable | 1=amplifier enable request (deprecated in Rev 8+, use Motor Status register instead) |

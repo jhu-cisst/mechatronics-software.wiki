@@ -50,7 +50,7 @@
 
 ## 1. Overview 
 
-This page documents the interface between the Control PC and the FPGA1394 board inside the dVRK controller (with QLA) or dVRK-Si controller (with dRAC). This interface was originally implemented via IEEE-1394 (Firewire) but is now also implemented via Ethernet (UDP).
+This page documents the interface between the Control PC and the FPGA1394 board inside the dVRK controller (with QLA or DQLA) or dVRK-Si controller (with dRAC). This interface was originally implemented via IEEE-1394 (Firewire) but is now also implemented via Ethernet (UDP).
 
 The IEEE-1394 (Firewire) protocol
 supports two types of data transfer: Quadlet Transfer and Block Transfer. For quadlet transfers, a quadlet packet with address field is sent to the FGPA and the FGPA will either send the requested data back for the read case or have the write request executed. The quadlet transfer is often used for debugging or initialization of the FPGA connection. Because only one 32-bit register of the specified channel can be read or written, the quadlet transfer is not appropriate for reading and sending data in the robot servo control thread for performance reasons. In contrast, the block transfer supports reads and writes to a few key registers for all channels at one time.
@@ -86,12 +86,12 @@ Following are details for the sub-addresses:
 |:------------------- |:-----------:|:----------------:|:----------------|
 | `ADDR_PROM` (2)     | Reserved    | quad_addr (0-63) | Address for block read or write |
 
-| Bits 15-12          | Bits 11-8   | Bits 7-4  | Bits 3-0  | Description     |
-|:------------------- |:-----------:|:---------:|:---------:|:----------------|
-| `ADDR_PROM_QLA` (3) | 0000        | 0000      | 0000      | Quadlet write to command register |
-| `ADDR_PROM_QLA` (3) | 0000        | 0000      | 0001      | Quadlet read of PROM status       |
-| `ADDR_PROM_QLA` (3) | 0000        | 0000      | 0010      | Quadlet read of PROM result       |
-| `ADDR_PROM_QLA` (3) | 0001        | 0000      | quad_addr<br>(0-15) | Address for block read or write |
+| Bits 15-12          | Bits 11-8   |  Bits 7-4   | Bits 3-0  | Description     |
+|:------------------- |:-----------:|:-----------:|:---------:|:----------------|
+| `ADDR_PROM_QLA` (3) | 0000        | CHAN (0-15) | 0000      | Quadlet write to command register |
+| `ADDR_PROM_QLA` (3) | 0000        | CHAN (0-15) | 0001      | Quadlet read of PROM status       |
+| `ADDR_PROM_QLA` (3) | 0000        | CHAN (0-15) | 0010      | Quadlet read of PROM result       |
+| `ADDR_PROM_QLA` (3) | 0001        | CHAN (0-15) | quad_addr<br>(0-15) | Address for block read or write |
 
 | Bits 15-12      | Bits 11-8   | Bit 7  | Bits 6-0  | Description |
 |:--------------- |:-----------:|:------:|----------:|:------------|
@@ -140,17 +140,21 @@ Detailed description of each register is available below.
 | | 12 | [Ethernet (KSZ8851) I/O result](#register-12-ksz8851-ethernet) | [Ethernet (KSZ8851) I/O control](#register-12-ksz8851-ethernet) |
 | | 13 | One-wire (Dallas) interface result | One-wire (Dallas) interface control |
 | | 14 | Unused | |
-| | 15 | DEBUG Register | DEBUG Register |
+| | 15 | Unused | |
 | 1-4 (Channel Select) | 0 | [ADC Data Register](#offset-0-adc-feedback) | |
 | | 1 | [DAC Control](#offset-1-dac-motor-currents) | [DAC Control](#offset-1-dac-motor-currents) |
 | | 2 | Unused |
 | | 3 | Unused |
 | | 4 | [Quadrature Encoder Preload](#offset-4-encoder-preload) |
 | | 5 | [Quadrature Encoder Data](#offset-5-encoder-counts) |
-| | 6 | Encoder Period Data Register (DT) |
-| | 7 | Encoder Frequency Data Register (DP) |
+| | 6 | Encoder Period Data Register |
+| | 7 | Encoder Quarter 1 Data Register |
 | | 8 | [Digital OUT High/Low period](#offset-8-digital-output-control) |
-| | 9-15 | Unused |
+| | 9 | Encoder Quarter 5 Data Register |
+| | 10 | Encoder Running Counter (Rev 7+) |
+| | 11 | Motor Configuration Register (Rev 8+) |
+| | 12 | Motor Status Register (Rev 8+) |
+| | 13-15 | Unused |
 
 
 ## 3. Block Transfers
@@ -159,7 +163,7 @@ This section documents the Real-Time Block Transfers that are used for motor con
 
 The following tables depict the block read and write packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware was originally designed to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus, the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written. Starting with Firmware Rev 8, and the introduction of the dRAC (dVRK-Si), the write block is no longer fixed size and therefore it contains a header quadlet that specifies the block length (in quadlets).
 
-Please note that N (number of axes/channels) is chosen to be 4 for the QLA, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7). Starting with Firmware Version 8, N is replaced by Nm (number of motors) and Ne (number of encoders). For the QLA, Nm = Ne = 4, but for the dRAC, Nm = 10, Ne = 7.
+Please note that N (number of axes/channels) is chosen to be 4 for the QLA, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7). Starting with Firmware Version 8, N is replaced by Nm (number of motors) and Ne (number of encoders). For the QLA, Nm = Ne = 4 and for the DQLA (dual QLA), Nm = Ne = 8, whereas for the dRAC, Nm = 10, Ne = 7.
 
 Block reads/writes are also performed for other purposes, such as reading/writing the FPGA PROM, QLA PROM, and Dallas 1-wire memory, which are described elsewhere.
 
@@ -237,34 +241,47 @@ In this sample block read, the timestamp field is 0x01492252, which is 0.439 sec
 ## 4. Global Register Descriptions
 
 ### Register 0: Status (Read) 
-This 32-bit status register provides motor and board status information. The
-meaning for each bit is shown in the following table. Note that many fields are only relevant for the QLA (unused for dRAC).
+This 32-bit status register provides board status information. Many of the fields are hardware-specific and therefore
+vary between the currently supported companion boards (QLA, DQLA and dRAC). It is important for bits 27-24 to contain
+the board id (rotary switch) because this is assumed when scanning the bus. The software also assumes that the watchdog
+timeout is indicated in bit 23.
 
-|  Bit  | Description |
-|-----  |:------------|
-| 31-28 | Number of channels (4 for QLA) |
-| 27-24 | Rotary Switch     |
-|    23 | Watchdog Timeout  |
-|    22 | QLA DAC type, 0=4xLTC2601, 1=1xLTC2604 (Rev 8+ firmware; was unused eth1394 bit in Rev 5-6 firmware) |
-|    21 | QLA digital output config valid (Rev 5+ firmware, 0 in prior versions) |
-|    20 | QLA digital output config, 0=MOSFET, 1=Bidirectional (Rev 5+ firmware, 0 in prior versions) |
-|    19 | Motor voltage good |
-|    18 | Power enable control |
-|    17 | Safety relay status |
-|    16 | Safety relay control |
-|    15 | Motor power fault (Rev 6+ firmware, with QLA 1.4+) |
-|    14 | Safety circuit voltage present (Rev 8+ firmware, with QLA 1.5+) |
-|    13 | Unused (0)        |
-|    12 | QLA I/O Expander, 0=no, 1=yes (Rev 8+ firmware, with QLA 1.5+) |
-|  11-8 | QLA Amplifiers enabled (1) or fault (0) |
-|   7-4 | QLA Amplifiers disabled due to feedback current check (1) |
-|   3-0 | QLA Amplifier enable control |
+The meaning for each bit is shown in the following table. Note that many fields are only relevant for the QLA (unused for dRAC).
 
-The QLA digital output configuration is auto-detected by the firmware (Rev 5+), and distinguishes between the bidirectional transceiver design (QLA Rev 1.4+) and the MOSFET open drain design (prior QLA versions). Note that an FPGA with firmware version less than 5 cannot control the digital outputs for QLA Rev 1.4+ because they are configured as inputs on power-up and the firmware must explicitly configure them as outputs.
+|  Bit  | Description        |  QLA   |  DQLA   |  dRAC  |
+|-----  |:-------------------|:-------|:--------|:-------|
+| 31-28 | Number of channels | 4      |  8      | 10     |
+| 27-24 | Rotary Switch      |        |         |        |
+|    23 | Watchdog Timeout   |        |         |        |
+|    22 | Board-specific     | DAC type (Rev 8+) |   |   |
+|    21 | Board-specific     | DOUT config Valid (Rev 5+) |  |  |
+|    20 | Board-specific     | DOUT config (Rev 5+) | | |
+|    19 | Board-specific     | Motor voltage good   | | |
+|    18 | Board-specific     | Power enable control | | |
+|    17 | Board-specific     | Safety relay status  | | |
+|    16 | Board-specific     | Safety relay control | | |
+|    15 | Board-specific     | Motor power fault (Rev 6+, with QLA 1.4+) | | |
+|    14 | Board-specific     | Safety circuit voltage present (Rev 8+, with QLA 1.5+) | | |
+|    13 | Board-specific     | Unused (0)           | | |
+|    12 | Board-specific     | QLA I/O expander present (Rev 8+) | | |
+|  11-8 | Board-specific     | QLA amp status       | | |
+|   7-4 | Board-specific     | QLA amp safety       | | |
+|   3-0 | Board-specific     | QLA amp enable       | | |
+
+
+| Field name  | Description |
+|:------------|:------------|
+| DAC type    | 0=4xLTC2601, 1=1xLTC2604 |
+| DOUT config | 0=MOSFET, 1=Bidirectional |
+| QLA amp status | 0=fault, 1=enabled (deprecated in Rev 8+, use Motor Status register instead) |
+| QLA amp safety | 1=amplifiers disabled due to feedback current check (deprecated in Rev 8+, use Motor Status register instead) |
+| QLA amp enable | 1=amplifier enable request (deprecated in Rev 8+, use Motor Status register instead) |
+
+The QLA digital output configuration (DOUT config) is auto-detected by the firmware (Rev 5+), and distinguishes between the bidirectional transceiver design (QLA Rev 1.4+) and the MOSFET open drain design (prior QLA versions). Note that an FPGA with firmware version less than 5 cannot control the digital outputs for QLA Rev 1.4+ because they are configured as inputs on power-up and the firmware must explicitly configure them as outputs.
 
 QLA Rev 1.5+ supports two DAC configurations:  4 x LTC2601 (4 single channel DACs, as in prior QLA versions) or 1 x LTC2604 (1 quad DAC).
-The firmware detects which configuration is used based on whether the DAC MOSI pin is pulled low (for LTC2604) and reports the configuration
-in bit 22 of the status register.
+The firmware detects which configuration is used based on whether the DAC MOSI pin is pulled low (for LTC2604) and reports the configuration (DAC type)
+in the status register.
 
 QLA Rev 1.5+ contains an I/O Expander (MAX7317) that is auto-detected by the firmware (Rev 8+).
 
@@ -277,7 +294,10 @@ A rotary switch is available on each FPGA controller board. Its value can be use
 ```
 
 ### Register 0: Status (Write)
-The status register can be written to enable/disable power and relays. Note that some fields are specific to the QLA (unused for dRAC).
+The status register can be written to enable/disable power and relays. Many of the fields are hardware-specific and therefore
+vary between the currently supported companion boards (QLA, DQLA and dRAC). Bits 21-20 (software reset/reboot) are used for
+all configurations because they involve only the FPGA.
+
 The bits definitions are as follows:
 
 |  Bit  | Description |
@@ -342,7 +362,7 @@ One relay is built in each QLA or dRAC board as a safety feature, which can be c
 
 For Rev 1-6, the global reset bit causes many of the FPGA registers to be reset to their initial values.
 For Rev 7+, this bit causes the FPGA to reboot, which is useful after a new firmware version has been
-programmed.
+programmed. Reboot is currently not supported for FPGA Rev 3+.
 
 ### Registers 1-2: Physical Layer Chip Read and Write
 Access to the IEEE-1394 (Firewire) Physical Layer (PHY) chip is an advanced feature (use with caution).

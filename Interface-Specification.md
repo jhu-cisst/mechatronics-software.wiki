@@ -248,36 +248,48 @@ timeout is indicated in bit 23.
 
 The meaning for each bit is shown in the following table. Note that many fields are only relevant for the QLA (unused for dRAC).
 
-|  Bit  | Description        |  QLA   |  DQLA   |  dRAC  |
-|-----  |:-------------------|:-------|:--------|:-------|
-| 31-28 | Number of channels | 4      |  8      | 10     |
-| 27-24 | Rotary Switch      |        |         |        |
-|    23 | Watchdog Timeout   |        |         |        |
-|    22 | Board-specific     | DAC type (Rev 8+) |   |   |
-|    21 | Board-specific     | DOUT config Valid (Rev 5+) |  |  |
-|    20 | Board-specific     | DOUT config (Rev 5+) | | |
-|    19 | Board-specific     | Motor voltage good   | | |
-|    18 | Board-specific     | Power enable control | | |
-|    17 | Board-specific     | Safety relay status  | | |
-|    16 | Board-specific     | Safety relay control | | |
-|    15 | Board-specific     | Motor power fault (Rev 6+) | | |
-|    14 | Board-specific     | Safety circuit (Rev 8+) | | |
-|    13 | Board-specific     | Unused (0)           | | |
-|    12 | Board-specific     | QLA I/O expander present (Rev 8+) | | |
-|  11-8 | Board-specific     | QLA amp status       | | |
-|   7-4 | Board-specific     | QLA amp safety       | | |
-|   3-0 | Board-specific     | QLA amp enable       | | |
+|  Bit  | Description        |  QLA                    |  DQLA                        |  dRAC  |
+|-----  |:-------------------|:------------------------|:-----------------------------|:-------|
+| 31-28 | Number of channels | 4                       |  8                           | 10     |
+| 27-24 | Rotary Switch      |                         |                              |        |
+|    23 | Watchdog Timeout   |                         |                              |        |
+|    22 | Board-specific     | DAC type (Rev 8+)       | DAC type, QLA 2              |        |
+|    21 | Board-specific     | DOUT cfg valid (Rev 5+) | DAC type, QLA 1              |        |
+|    20 | Board-specific     | DOUT cfg (Rev 5+)       | Unused (0)                   |        |
+|    19 | Board-specific     | Motor voltage good      | Motor voltage good (QLA 1+2) |        |
+|    18 | Board-specific     | Power enable control    | Power enable control (QLA 1+2) |      |
+|    17 | Board-specific     | Safety relay status     | Unused (0)                   |        |
+|    16 | Board-specific     | Safety relay control    | Safety relay control (QLA 1+2) |      |
+|    15 | Board-specific     | Motor pwr fault (Rev 6+) | Motor voltage good (QLA 2)  |        |
+|    14 | Board-specific     | Safety circuit (Rev 8+) | Motor voltage good (QLA 1)   |        |
+|    13 | Board-specific     | Unused (0)              | DQLA IO-exp ok (QLA 2)       |        |
+|    12 | Board-specific     | QLA IO-exp present (Rev 8+) | DQLA IO-exp ok (QLA 1)   |        |
+|    11 | Board-specific     | QLA amp status 4        | DOUT config valid (QLA 2)    |        |
+|    10 | Board-specific     | QLA amp status 3        | DOUT config valid (QLA 1)    |        |
+|     9 | Board-specific     | QLA amp status 2        | DOUT config (QLA 2)          |        |
+|     8 | Board-specific     | QLA amp status 1        | DOUT config (QLA 1)          |        |
+|     7 | Board-specific     | QLA amp safety 4        | Safety circuit (QLA 2)       |        |
+|     6 | Board-specific     | QLA amp safety 3        | Safety circuit (QLA 1)       |        |
+|     5 | Board-specific     | QLA amp safety 2        | Motor supply fb (QLA 2)      |        |
+|     4 | Board-specific     | QLA amp safety 1        | Motor supply fb (QLA 1)      |        |
+|     3 | Board-specific     | QLA amp enable 4        | Reserved                     |        |
+|     2 | Board-specific     | QLA amp enable 3        | Unused (0)                   |        |
+|     1 | Board-specific     | QLA amp enable 2        | QLA IO-exp present (QLA 2)   |        |
+|     0 | Board-specific     | QLA amp enable 1        | QLA IO-exp present (QLA 1)   |        |
 
 
-| Field name  | Description |
-|:------------|:------------|
-| DAC type    | 0=4xLTC2601, 1=1xLTC2604 |
-| DOUT config | 0=MOSFET, 1=Bidirectional |
-| Motor power fault | 1=motor power fault detected (Rev 6+, with QLA 1.4+) |
-| Safety circuit | 1=safety circuit voltage present (Rev 8+, with QLA 1.5+) |
-| QLA amp status | 0=fault, 1=enabled (deprecated in Rev 8+, use Motor Status register instead) |
-| QLA amp safety | 1=amplifiers disabled due to feedback current check (deprecated in Rev 8+, use Motor Status register instead) |
-| QLA amp enable | 1=amplifier enable request (deprecated in Rev 8+, use Motor Status register instead) |
+| Field name      | Description |
+|:----------------|:------------|
+| DAC type        | 0=4xLTC2601, 1=1xLTC2604 |
+| DOUT cfg        | Digital output configuration: 0=MOSFET, 1=Bidirectional |
+| Motor pwr fault | 1=motor power fault detected (Rev 6+, with QLA 1.4+) |
+| Safety circuit  | 1=safety circuit voltage present (Rev 8+, with QLA 1.5+) |
+| QLA IO-exp present | 1=detected MAX7317 I/O expander on QLA (present on QLA Rev 1.5+) |
+| DQLA IO-exp ok  | 1=successfully initialized MAX7301 I/O expander on DQLA (one for each QLA) |
+| QLA amp status  | 0=fault, 1=enabled (deprecated in Rev 8+, use Motor Status register instead) |
+| QLA amp safety  | 1=amplifiers disabled due to feedback current check (deprecated in Rev 8+, use Motor Status register instead) |
+| QLA amp enable  | 1=amplifier enable request (deprecated in Rev 8+, use Motor Status register instead) |
+| Motor supply fb | Used to determine motor supply voltage (QLA 1.5+) |
 
 The QLA digital output configuration (DOUT config) is auto-detected by the firmware (Rev 5+), and distinguishes between the bidirectional transceiver design (QLA Rev 1.4+) and the MOSFET open drain design (prior QLA versions). Note that an FPGA with firmware version less than 5 cannot control the digital outputs for QLA Rev 1.4+ because they are configured as inputs on power-up and the firmware must explicitly configure them as outputs.
 

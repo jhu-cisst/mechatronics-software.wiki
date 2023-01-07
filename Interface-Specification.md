@@ -863,6 +863,10 @@ prior versions of the QLA permanently enabled the follower op amp to avoid trans
 power up. If the delay is too short, these transients will cause the robot motors to jerk
 during startup. The default delay value is 120, which is 2.5 ms.
 
+Bit 24 indicates whether the amplifier supports motor current control (always 1 for QLA).
+
+Bit 25 indicates whether the amplifier supports motor voltage control (1 for QLA 1.5+)
+
 ### Offset 12: Motor Status
 
 Starting with Firmware Version 8, this register contains the motor status. The format is:

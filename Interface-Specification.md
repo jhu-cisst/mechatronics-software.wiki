@@ -254,7 +254,7 @@ The meaning for each bit is shown in the following table. Note that many fields 
 | 31-28 | Number of channels | 4                       |  8                           | 10     |
 | 27-24 | Rotary Switch      |                         |                              |        |
 |    23 | Watchdog Timeout   |                         |                              |        |
-|    22 | Board-specific     | DAC type (Rev 8+)       | DAC type, QLA 2              | Unused (0) |
+|    22 | Board-specific     | DAC type (Rev 8+)       | DAC type, QLA 2              | Is ECM |
 |    21 | Board-specific     | DOUT cfg valid (Rev 5+) | DAC type, QLA 1              | Unused (0) |
 |    20 | Board-specific     | DOUT cfg (Rev 5+)       | Unused (0)                   | Unused (0) |
 |    19 | Board-specific     | Motor voltage good      | Motor voltage good (QLA 1+2) | Motor voltage good |
@@ -274,7 +274,7 @@ The meaning for each bit is shown in the following table. Note that many fields 
 |     5 | Board-specific     | QLA amp safety 2        | Motor supply fb (QLA 2)      | Unused (0) |
 |     4 | Board-specific     | QLA amp safety 1        | Motor supply fb (QLA 1)      | Unused (0) |
 |     3 | Board-specific     | QLA amp enable 4        | Reserved                     | Unused (0) |
-|     2 | Board-specific     | QLA amp enable 3        | Unused (0)                   | ESCC encoder fail |
+|     2 | Board-specific     | QLA amp enable 3        | Unused (0)                   | Unused (0) |
 |     1 | Board-specific     | QLA amp enable 2        | QLA IO-exp present (QLA 2)   | ESII/ESCC WDT timeout |
 |     0 | Board-specific     | QLA amp enable 1        | QLA IO-exp present (QLA 1)   | ESPM comm WDT timeout |
 

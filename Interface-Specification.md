@@ -317,7 +317,7 @@ The bits definitions are as follows:
 
 |  Bit  | Description |
 |-----  |:------------|
-| 31-23  | Unused (0) |
+| 31-25  | Unused (0) |
 |    24  | 1 -> redetect QLA digital output configuration (Rev 7+) |
 |    23  | 1 -> redetect QLA I/O expander (Rev 8+, was unused mask for eth1394 mode, Rev 5-6 firmware) |
 |    22  | 1 -> redetect QLA DAC type (Rev 8+, was unused eth1394 bit in Rev 5-6 firmware) |
@@ -873,10 +873,10 @@ Starting with Firmware Version 8, this register contains the motor status. The f
 
 | 31-30      | 29            | 28            | 27-24        | 23-21      | 20       | 19-16      | 15-0       |
 |:----------:|:-------------:|:-------------:|:------------:|:----------:|:--------:|:----------:|:----------:|
-| unused (0) | requested (1) | enabled (1)   | control mode | unused (0) | cur_ctrl | fault code | DAC output |
+| unused (0) | requested (1) | req_delay (1) | control mode | unused (0) | cur_ctrl | fault code | DAC output |
 
-The `requested` bit (QLA/DQLA only) indicates that the host has requested the motor amplifier to be enabled, whereas the `enabled` bit
-indicates whether the amplifier is actually enabled.
+The `requested` bit (QLA/DQLA only) indicates that the host has requested the motor amplifier to be enabled.
+The `req_delay` bit is delayed version of `requested` and will likely be removed.
 
 The `control mode` reflects the control mode set via [Offset 1](#offset-1-dac-motor-currents).
 The default value is 0 (current control).

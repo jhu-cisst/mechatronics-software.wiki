@@ -873,10 +873,12 @@ Starting with Firmware Version 8, this register contains the motor status. The f
 
 | 31-30      | 29            | 28            | 27-24        | 23-21      | 20       | 19-16      | 15-0       |
 |:----------:|:-------------:|:-------------:|:------------:|:----------:|:--------:|:----------:|:----------:|
-| unused (0) | requested (1) | req_delay (1) | control mode | unused (0) | cur_ctrl | fault code | DAC output |
+| unused (0) | amp status (1)| requested (1) | control mode | unused (0) | cur_ctrl | fault code | DAC output |
 
-The `requested` bit (QLA/DQLA only) indicates that the host has requested the motor amplifier to be enabled.
-The `req_delay` bit is delayed version of `requested` and will likely be removed.
+The `requested` bit indicates that the FPGA has accepted the request from the host PC (e.g., via
+the [DAC command register](#offset-1-dac-motor-currents)) to enable the motor amplifier. Note that the
+FPGA may ignore the request due to various interlocks; for example, if the board power is not yet enabled.
+The `amp status` bit indicates whether the amplifier is enabled (1) or disabled (0).
 
 The `control mode` reflects the control mode set via [Offset 1](#offset-1-dac-motor-currents).
 The default value is 0 (current control).

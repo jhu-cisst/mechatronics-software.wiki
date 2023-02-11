@@ -857,7 +857,10 @@ See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 
 Starting with Firmware Version 8, this register contains the motor configuration.
 
-For the QLA and DQLA, the lowest 8 bits specify the delay (resolution of 20.83 us) between
+For the QLA and DQLA, the lowest 16 bits specify the motor current limit, which is used
+when the QLA is in voltage control mode (QLA 1.5+). The default motor current limit is 0x8418,
+which is about 200 mA.
+Bits 23-16 specify the delay (resolution of 20.83 us) between
 enabling the follower and leader OPA549 op amps. This is only relevant for QLA 1.5+, because
 prior versions of the QLA permanently enabled the follower op amp to avoid transients during
 power up. If the delay is too short, these transients will cause the robot motors to jerk

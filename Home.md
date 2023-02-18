@@ -9,6 +9,7 @@ This repository contains the low-level software interface to the FPGA boards, vi
 ## List of branches
 * **master**: master branch 
 * **devel**: primary development branch
+* **mfg-test**: manufacturing testing
 
 ## Documentation
 * [Development Environment](wiki/Development-Environment)

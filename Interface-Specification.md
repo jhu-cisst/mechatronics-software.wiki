@@ -273,10 +273,10 @@ The meaning for each bit is shown in the following table. Note that many fields 
 |     6 | Board-specific     | QLA amp safety 3        | Safety circuit (QLA 1)       | Unused (0) |
 |     5 | Board-specific     | QLA amp safety 2        | Motor supply fb (QLA 2)      | Unused (0) |
 |     4 | Board-specific     | QLA amp safety 1        | Motor supply fb (QLA 1)      | Unused (0) |
-|     3 | Board-specific     | QLA amp enable 4        | Reserved                     | Unused (0) |
-|     2 | Board-specific     | QLA amp enable 3        | Unused (0)                   | Unused (0) |
-|     1 | Board-specific     | QLA amp enable 2        | QLA IO-exp present (QLA 2)   | ESII/ESCC WDT timeout |
-|     0 | Board-specific     | QLA amp enable 1        | QLA IO-exp present (QLA 1)   | ESPM comm WDT timeout |
+|     3 | Board-specific     | QLA amp enable 4        | Reserved                     | Encoder preload good |
+|     2 | Board-specific     | QLA amp enable 3        | Unused (0)                   | ESPM 6V good |
+|     1 | Board-specific     | QLA amp enable 2        | QLA IO-exp present (QLA 2)   | ESII/ESCC comm WDT good |
+|     0 | Board-specific     | QLA amp enable 1        | QLA IO-exp present (QLA 1)   | ESPM comm WDT good |
 
 
 | Field name      | Description |
@@ -898,6 +898,15 @@ The `fault code` has different values for QLA/DQLA and dRAC. For QLA/DQLA, the f
 | 17  | 1 -> disabled due to motor current safety check      |
 | 16  | 1 -> amplifier fault (e.g., thermal shutdown)        |
 
+For dRAC, the fault codes are interpreted as unsigned int. If multiple faults happen at the same time, it will report the smallest fault code.
+
+| Fault code | Meaning |
+|:---:|:--------|
+| 0  | No fault |
+| 1  | ADC saturated. Possible overcurrent or ADC failure.    |
+| 2  | Current deviated too much from setpoint.      |
+| 3  | Overcurrent shutdown reported by DRV8432.       |
+| 4  | Overtemperature shutdown reported by DRV8432.       |
 
 ## 6. Encoder Velocity
 

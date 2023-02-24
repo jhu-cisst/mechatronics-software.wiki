@@ -602,14 +602,6 @@ The Port Status bits (for Eth1 and Eth2) are defined as follows:
 
 #### Ethernet Control (Write)
 
-As noted above for the Ethernet Status register, this register was originally created to provide an interface
-to the KSZ8851 PHY on FPGA V2, but  has since been extended to also support FPGA V3, which has two RTL8211F PHYs.
-
-Note that for FPGA V2, the Ethernet Control register can only be written to via the Firewire interface
-to avoid contention for the KSZ8851 PHY. The only exception is bit 29 (ClearErrN), which can also be written
-via the Ethernet interface. For FPGA V3, all bits can be written via both the Firewire and Ethernet interfaces
-(since there are two Ethernet interfaces), but care should be taken to avoid contention for the same RTL8211F PHY.
-
 Bit assignments when writing to the register:
 
 | Bits       | FPGA V2     | FPGA V3    | Description          |
@@ -636,8 +628,12 @@ The Port Control bits (for Eth1 and Eth2) are defined as follows:
 |    3       | 0           | Reserved |
 |    2       | RecvFifoReset | Reset receive FIFO (if MaskL also set) |
 |    1       | SendFifoReset | Reset send FIFO (if MaskL also set) |
-|    0       | Unused (0)  |  |
+|    0       | 0           | Reserved |
 
+Note that for FPGA V2, the Ethernet Control register can only be written to via the Firewire interface
+to avoid contention for the KSZ8851 PHY. The only exception is bit 29 (ClearErrN), which can also be written
+via the Ethernet interface. For FPGA V3, all bits can be written via both the Firewire and Ethernet interfaces
+(since there are two Ethernet interfaces), but care should be taken to avoid contention for the same RTL8211F PHY.
 
 #### Example for FPGA V2
 

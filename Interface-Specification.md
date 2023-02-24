@@ -24,7 +24,10 @@
 	- [Register 9: PROM Result](#register-9-prom-result)
 	- [Register 10: Digital Input/Output Value](#register-10-digital-inputoutput-value)
 	- [Register 11: IP address](#register-11-ip-address)
-	- [Register 12: Ethernet Status](#register-12-ethernet-status)
+	- [Register 12: Ethernet Status/Control](#register-12-ethernet-statuscontrol)
+		- [Ethernet Status (Read)](#ethernet-status-read)
+		- [Ethernet Control (Write)](#ethernet-control-write)
+		- [Example for FPGA V2](#example-for-fpga-v2)
 	- [Register 13: Dallas chip interface](#register-13-dallas-chip)
 - [5. Channel Register (Offset) Descriptions](#5-channel-register-offset-descriptions)
 	- [Offset 0: ADC Motor Current and Analog Input](#offset-0-adc-feedback)
@@ -138,7 +141,7 @@ Detailed description of each register is available below.
 | | 9 | [PROM Result](#register-9-prom-result) | N/A |
 | | 10 | [Digital inputs (and output state)](#register-10-digital-inputoutput-value)             ||
 | | 11 | [IP Address](#register-11-ip-address) | [IP Address](#register-11-ip-address) |
-| | 12 | [Ethernet (KSZ8851) I/O result](#register-12-ksz8851-ethernet) | [Ethernet (KSZ8851) I/O control](#register-12-ksz8851-ethernet) |
+| | 12 | [Ethernet Status](#ethernet-status-read) | [Ethernet control](#ethernet-control-write) |
 | | 13 | One-wire (Dallas) interface result | One-wire (Dallas) interface control |
 | | 14 | Unused | |
 | | 15 | Unused | |
@@ -555,24 +558,13 @@ The following tables define the bits for the QLA and DQLA. Note that the lowest 
 
 For Firmware Rev 7+, the Ethernet IP address (as a 32-bit number) can be set by writing to address 0x0B (11) and the current IP address can be obtained by reading address 0x0B (11). On power-up, the FPGA initializes the IP address to 0xffffffff.
 
-### Register 12: Ethernet Status
- 
+### Register 12: Ethernet Status/Control
+
 This register provides Ethernet status feedback and is also used to distinguish between the major revisions of the FPGA1394 board, which have different numbers of Ethernet ports (0 for V1, 1 for V2 and 2 for V3).
 
 The register was initially created to provide access to the low-level Ethernet hardware, specifically the KSZ8851 10/100 Mbps Ethernet controller chip on FPGA V2. It has been extended to provide status feedback for FPGA V3.x, which has two RTL8211F Ethernet PHY chips. However, for FPGA V3.x, the debug interface to the RTL8211F PHYs is instead provided by a register in the ADDR_ETH space.
 
-Bit assignments when writing to the register (only valid for FPGA V2):
-
-| Bits       | Description |
-|------------|:------------|
-|  31-29     |  0 Reserved |
-|  28        |  Clear ReqErr |
-|  27        |  DMA        |
-|  26        |  Reset      |
-|  25        |  R/W Read(0) or Write(1) |
-|  24        |  W/B Word(1) or Byte(0)  |
-|  23-16     |  8-bit address           |
-|  15-0      |  16-bit data             |
+#### Ethernet Status (Read)
 
 Bit assignments when reading from the register (all bits are 0 for FPGA V1):
 
@@ -608,9 +600,51 @@ The Port Status bits (for Eth1 and Eth2) are defined as follows:
 |    1       | SendOvf     | Packet discarded due to Tx fifo full |
 |    0       | Unused (0)  |  |
 
+#### Ethernet Control (Write)
+
+As noted above for the Ethernet Status register, this register was originally created to provide an interface
+to the KSZ8851 PHY on FPGA V2, but  has since been extended to also support FPGA V3, which has two RTL8211F PHYs.
+
+Note that for FPGA V2, the Ethernet Control register can only be written to via the Firewire interface
+to avoid contention for the KSZ8851 PHY. The only exception is bit 29 (ClearErrN), which can also be written
+via the Ethernet interface. For FPGA V3, all bits can be written via both the Firewire and Ethernet interfaces
+(since there are two Ethernet interfaces), but care should be taken to avoid contention for the same RTL8211F PHY.
+
+Bit assignments when writing to the register:
+
+| Bits       | FPGA V2     | FPGA V3    | Description          |
+|------------|:------------|:-----------|:---------------------|
+|  31-30     |  0          | 0          | Reserved             |
+|  29        | ClearErrN   | ClearErrN  | Clear network layer (EthernetIO) errors |
+|  28        | ClearErrL   | MaskL      | V2: Clear link layer errors; V3: mask for Port Control bits |
+|  27        |  DMA        | 0          | V2: DMA request |
+|  26        |  Reset      | MaskReset  | V2: Reset KSZ8851 PHY; V3: Mask for Port reset |
+|  25        |  R/W        | 0          | V2: Read(0) or Write(1)  |
+|  24        |  W/B        | 0          | V2: Word(1) or Byte(0)   |
+|  23-16     |  Addr       | 0          | V2: 8-bit address        |
+|  15-8      |  Data (MSB) | Port Control[2] | V2: 16-bit data (upper byte); V3: Eth2 Port Control |
+|  7-0       |  Data (LSB) | Port Control[1] | V2: 16-bit data (lower byte); V3: Eth1 Port Control |
+
+The Port Control bits (for Eth1 and Eth2) are defined as follows:
+
+| Bits       | FPGA V3     | Description                   |
+|------------|:------------|:------------------------------|
+|    7       | Reset       | Reset RTL8211F PHY (if MaskReset also set) |
+|    6       | IRQdisable  | Disable IRQ from PHY (if MaskL also set) |
+|    5       | IRQsw       | Generate software IRQ (if MaskL also set) |
+|    4       | ClearErrors | Clear link layer errors (if MaskL also set) |
+|    3       | 0           | Reserved |
+|    2       | RecvFifoReset | Reset receive FIFO (if MaskL also set) |
+|    1       | SendFifoReset | Reset send FIFO (if MaskL also set) |
+|    0       | Unused (0)  |  |
+
+
+#### Example for FPGA V2
+
 For Firmware Rev 5+, the FireWire interface can be used to access the KSZ8851 chip on FPGA V2.x via this register, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
 
-Write to this register to issue a read/write to the KSZ8851 register, then read back the result from this register.
+Write to this register to issue a read/write to the KSZ8851 register, then read back the result from this register
+(i.e., the Ethernet Status register).
 
 Example: Read KSZ8851 Chip ID (CID)
 

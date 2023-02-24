@@ -559,17 +559,14 @@ For Firmware Rev 7+, the Ethernet IP address (as a 32-bit number) can be set by 
  
 This register provides Ethernet status feedback and is also used to distinguish between the major revisions of the FPGA1394 board, which have different numbers of Ethernet ports (0 for V1, 1 for V2 and 2 for V3).
 
-The register was initially created to provide access to the low-level Ethernet hardware, specifically the KSZ8851 10/100 Mbps Ethernet controller chip on FPGA V2. It has since been extended to provide an interface to the two RTL8211F Ethernet PHY chips on FPGA V3.x.
+The register was initially created to provide access to the low-level Ethernet hardware, specifically the KSZ8851 10/100 Mbps Ethernet controller chip on FPGA V2. It has been extended to provide status feedback for FPGA V3.x, which has two RTL8211F Ethernet PHY chips. However, for FPGA V3.x, the debug interface to the RTL8211F PHYs is instead provided by a register in the ADDR_ETH space.
 
-For Firmware Rev 5+, the FireWire interface can be used to access the KSZ8851 chip, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
-
-Write to the FPGA register located at 0x0C (12) to issue a Read/Write to an Ethernet chip register. Then, read back the result from 0x0C. 
-
-Bit assignments when writing to the register:
+Bit assignments when writing to the register (only valid for FPGA V2):
 
 | Bits       | Description |
 |------------|:------------|
-|  31-28     |  0 Reserved |
+|  31-29     |  0 Reserved |
+|  28        |  Clear ReqErr |
 |  27        |  DMA        |
 |  26        |  Reset      |
 |  25        |  R/W Read(0) or Write(1) |
@@ -579,63 +576,41 @@ Bit assignments when writing to the register:
 
 Bit assignments when reading from the register (all bits are 0 for FPGA V1):
 
-| Bits       | FPGA V2      |  FPGA V3      |
-|------------|:-------------|:--------------|
-|  31        |      1       |      0        |
-|  30        |   ReqErr     |      1        |
-|  29        |   InitOK     |   EthPort     |
-|  28        |   FrameErr   |   ClkOK       |
-|  27        |   IPv4Err    |  Unused (0)   |
-|  26        |   UDPErr     |  Unused (0)   |
-|  25        |   DestErr    |  Unused (0)   |
-|  24        |  AccessErr   |  Unused (0)   |
-|  23        |  StateErr    |  FrameErr     |
-|  22        | SendStateErr |  IPv4Err      |
-|  21        | Unused (0)   |  UDPErr       |
-|  20        |   UDP        |  DestErr      |
-|  19        |  LinkStat    |  AccessErr    |
-|  18        |  EthIdle     | SendStateErr  |
-|  17        |  WaitInfo[1] |  Unused (0)   |
-|  16        |  WaitInfo[0] |   UDP         |
-|  15-8      |   RegData    | Port Status[2] |
-|  7-0       |   RegData    | Port Status[1] |
+| Bits       | FPGA V2      |  FPGA V3     | Description                   |
+|------------|:-------------|:-------------|:------------------------------|
+|  31        |      1       |      0       |                               |
+|  30        |   ReqErr     |      1       | V2: Unable to access KSZ8851 registers |
+|  29        |   InitOK     |   EthPort    | V2: PHY initialization successful; V3: 0 -> Eth1, 1 -> Eth2 |
+|  28        |   FrameErr   |   FrameErr   | Unsupported Ethernet frame (not Raw, IPv4 or ARP) |
+|  27        |   IPv4Err    |   IPv4Err    | IPv4 header error (protocol not UDP or ICMP or header version not 4) |
+|  26        |   UDPErr     |   UDPErr     | UDP port not 1394   |
+|  25        |   DestErr    |   DestErr    | Incorrect destination address |
+|  24        |  AccessErr   |   AccessErr  | Unable to access internal bus on FPGA |
+|  23        |  StateErr    |   Unused (0) | V2: Invalid state in link layer (KSZ8851) state machine |
+|  22        | SendStateErr | SendStateErr | Invalid state in send state machine |
+|  21        | Unused (0)   |   ClkOK      | V3: Clock detected (currently 200 MHz) |
+|  20        |   UDP        |   UDP        | System is operating in UDP mode (1) or Raw mode (0) |
+|  19        |  LinkStat    |   Unused (0) | V2: 1 -> Link On (for V3, see PortStatus below) |
+|  18        |  EthIdle     |   Unused (0) | V2: 1 -> link layer (KSZ8851) state machine is idle |
+|  17:16     |  WaitInfo    |  Unused (00) | V2: State machine is waiting to receive (1), send (2) or flush (3) |
+|  15-8      |   RegData    | Port Status[2] | V2: Result of register read; V3: Status for Eth2 |
+|  7-0       |   RegData    | Port Status[1] | V2: Result of register read; V3: Status for Eth1 |
 
 The Port Status bits (for Eth1 and Eth2) are defined as follows:
 
-| Bits       | Description |
-|------------|:------------|
-|    7       |  InitOK     |
-|    6       |  hasIRQ     |
-|    5       |  LinkStat   |
-|    4       | LinkSpeed[1] |
-|    3       | LinkSpeed[0] |
-|    2       | RecvErr      |
-|    1       | SendOvf      |
-|    0       | Unused (0)   |
+| Bits       | FPGA V3     | Description                   |
+|------------|:------------|:------------------------------|
+|    7       |  InitOK     | PHY initialization successful |
+|    6       |  hasIRQ     | 1 -> PHY IRQ is connected to FPGA (V3.1+) |
+|    5       |  LinkStat   | 1 -> Link On  |
+|    4:3     | LinkSpeed   | Link operating at 10 Mbps (0), 100 Mbps (1), 1000 Mbps (2) |
+|    2       | RecvErr     | First byte in receive FIFO does not match expectation |
+|    1       | SendOvf     | Packet discarded due to Tx fifo full |
+|    0       | Unused (0)  |  |
 
-Explanations of these signals are:
+For Firmware Rev 5+, the FireWire interface can be used to access the KSZ8851 chip on FPGA V2.x via this register, including chip register read and write (note that it is not reasonable to use the Ethernet interface to attempt to access the KSZ8851).
 
-| Name       | Used by  | Description                   |
-|:-----------|:---------|:------------------------------|
-|  ReqErr    | V2       | Unable to access KSZ8851 registers |
-|  InitOK    | V2, V3   | PHY initialization successful |
-|  EthPort   | V3       | 0 -> Eth1 port, 1 -> Eth2 port |
-|  ClkOK     | V3       | Clock detected (currently 200 MHz) |
-|  FrameErr  | V2, V3   | Unsupported Ethernet frame (not Raw, IPv4 or ARP) |
-|  IPv4Err   | V2, V3   | IPv4 header error (protocol not UDP or ICMP or header version not 4) |
-|  UDPErr    | V2, V3   | UDP port not 1394   |
-|  DestErr   | V2, V3   | Incorrect destination address |
-|  AccessErr | V2, V3   | Unable to access internal bus on FPGA |
-|  StateErr  | V2       | Invalid state in top-level Ethernet state machine |
-|  SendStateErr | V2, V3 | Invalid state in send state machine |
-|  UDP          | V2, V3 | System is operating in UDP mode (1) or Raw mode (0) |
-|  LinkStat     | V2, V3 | 1 -> Link On  |
-|  EthIdle      | V2     | 1 -> Ethernet state machine is idle |
-|  WaitInfo     | V2     | State machine is waiting to receive (1), send (2) or flush (3) |
-|  hasIRQ       | V3     | 1 -> PHY IRQ is connected to FPGA (V3.1+)
-|  LinkSpeed    | V3     | Link operating at 10 Mbps (0), 100 Mbps (1), 1000 Mbps (2) |
-|  RecvErr      | V3     | First byte in receive FIFO does not match expectation |
-|  SendOvf      | V3     | Packet discarded due to Tx fifo full |
+Write to this register to issue a read/write to the KSZ8851 register, then read back the result from this register.
 
 Example: Read KSZ8851 Chip ID (CID)
 
@@ -647,7 +622,7 @@ Example: Read KSZ8851 Chip ID (CID)
 ./quad1394 0x0C
 
 # Returns 0xA01C8872
-# Last 16-bits 0x8872 are the returned register value
+# Lowest 16-bits (0x8872) are the returned register value
 # (Upper 16 bits are status/debug information)
 ```
 

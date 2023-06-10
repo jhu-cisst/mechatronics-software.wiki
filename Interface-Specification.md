@@ -923,20 +923,40 @@ See the [Encoder Velocity](#6-encoder-velocity) section for more information.
 
 ### Offset 11: Motor Config
 
-Starting with Firmware Version 8, this register contains the motor configuration.
+Starting with Firmware Version 8, this register contains the motor configuration for
+the QLA and DQLA. It is not implemented in the DRAC firmware, but the AmpIO library
+returns a value with bits 25 and 24 set to indicate that voltage and current control
+are both available.
 
-For the QLA and DQLA, the lowest 16 bits specify the motor current limit, which is used
-when the QLA is in voltage control mode (QLA 1.5+). The default motor current limit is 0x8418,
-which is about 200 mA.
-Bits 23-16 specify the delay (resolution of 20.83 us) between
-enabling the follower and leader OPA549 op amps. This is only relevant for QLA 1.5+, because
-prior versions of the QLA permanently enabled the follower op amp to avoid transients during
-power up. If the delay is too short, these transients will cause the robot motors to jerk
-during startup. The default delay value is 120, which is 2.5 ms.
+#### Motor Config Register Read
 
-Bit 24 indicates whether the amplifier supports motor current control (always 1 for QLA).
+| 31-26      | 25             | 24            | 23-16        | 15-0       |
+|:----------:|:--------------:|:-------------:|:------------:|:----------:|
+| unused (0) | volt-avail (1) | cur-avail (1) |  amp-delay   | cur-limit  |
 
-Bit 25 indicates whether the amplifier supports motor voltage control (1 for QLA 1.5+)
+#### Motor Config Register Write
+
+| 31-30        | 29-26      |  25           | 24          | 23-16      | 15-0       |
+|:------------:|:----------:|:-------------:|:-----------:|:----------:|:----------:|
+| reserved (0) | unused (0) | delay-set (1) | lim-set (1) | amp-delay  | cur-limit  |
+
+
+#### Motor Config Definitions
+
+The `volt-avail` bit (read-only) indicates whether the amplifier supports motor voltage control (1 for QLA 1.5+)
+
+The `cur-avail` bit (read-only) indicates whether the amplifier supports motor current control (always 1 for QLA)
+
+The `amp-delay` bits (read-write) specify the delay (resolution of 20.83 us) between enabling the
+follower and leader OPA549 op amps. This is only relevant for QLA 1.5+, because prior versions of
+the QLA permanently enabled the follower op amp to avoid transients during power up. If the delay is
+too short, these transients will cause the robot motors to jerk during startup.
+The default delay value is 120, which is 2.5 ms.
+The `delay-set` bit (write-only) must be set to write a new value to `amp-delay`.
+
+The `cur-limit` bits (read-write) specify the motor current limit, which is used when the QLA is in
+voltage control mode (QLA 1.5+). The default motor current limit is 0x8418, which is about 200 mA.
+The `lim-set` bit (write-only) must be set to write a new value to `cur-limit`.
 
 ### Offset 12: Motor Status
 

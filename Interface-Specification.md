@@ -955,8 +955,10 @@ The default delay value is 120, which is 2.5 ms.
 The `delay-set` bit (write-only) must be set to write a new value to `amp-delay`.
 
 The `cur-limit` bits (read-write) specify the motor current limit, which is used when the QLA is in
-voltage control mode (QLA 1.5+). The default motor current limit is 0x8418, which is about 200 mA.
-The `lim-set` bit (write-only) must be set to write a new value to `cur-limit`.
+voltage control mode (QLA 1.5+). The default motor current limit is 0x0418, which is about 200 mA.
+The `lim-set` bit (write-only) must be set to write a new value to `cur-limit`. In addition,
+`cur-limit` must always be positive, so the most significant bit is set to 0 in the firmware
+(i.e., the valid range is 0x0000 to 0x7fff).
 
 ### Offset 12: Motor Status
 

@@ -598,7 +598,7 @@ The Port Status bits (for Eth1 and Eth2) are defined as follows:
 |    4:3     | LinkSpeed   | Link operating at 10 Mbps (0), 100 Mbps (1), 1000 Mbps (2) |
 |    2       | RecvErr     | First byte in receive FIFO does not match expectation |
 |    1       | SendOvf     | Packet discarded due to Tx fifo full |
-|    0       | Unused (0)  |  |
+|    0       | PsEth       | 1 -> PS Ethernet enabled (access to PHY) |
 
 #### Ethernet Control (Write)
 
@@ -609,9 +609,9 @@ Bit assignments when writing to the register:
 |  31-30     |  0          | 0          | Reserved             |
 |  29        | ClearErrN   | ClearErrN  | Clear network layer (EthernetIO) errors |
 |  28        | ClearErrL   | MaskL      | V2: Clear link layer errors; V3: mask for Port Control bits |
-|  27        |  DMA        | 0          | V2: DMA request |
+|  27        |  DMA        | MaskIRQ    | V2: DMA request; V3: mask for Port IRQ disable |
 |  26        |  Reset      | MaskReset  | V2: Reset KSZ8851 PHY; V3: Mask for Port reset |
-|  25        |  R/W        | 0          | V2: Read(0) or Write(1)  |
+|  25        |  R/W        | MaskPsEth  | V2: Read(0) or Write(1); V3: Mask for Port PS Ethernet enable  |
 |  24        |  W/B        | 0          | V2: Word(1) or Byte(0)   |
 |  23-16     |  Addr       | 0          | V2: 8-bit address        |
 |  15-8      |  Data (MSB) | Port Control[2] | V2: 16-bit data (upper byte); V3: Eth2 Port Control |
@@ -622,13 +622,13 @@ The Port Control bits (for Eth1 and Eth2) are defined as follows:
 | Bits       | FPGA V3     | Description                   |
 |------------|:------------|:------------------------------|
 |    7       | Reset       | Reset RTL8211F PHY (if MaskReset also set) |
-|    6       | IRQdisable  | Disable IRQ from PHY (if MaskL also set) |
+|    6       | IRQdisable  | Disable IRQ from PHY (if MaskIRQ also set) |
 |    5       | IRQsw       | Generate software IRQ (if MaskL also set) |
 |    4       | ClearErrors | Clear link layer errors (if MaskL also set) |
 |    3       | 0           | Reserved |
 |    2       | RecvFifoReset | Reset receive FIFO (if MaskL also set) |
 |    1       | SendFifoReset | Reset send FIFO (if MaskL also set) |
-|    0       | 0           | Reserved |
+|    0       | PsEth         | Enable(1)/Disable(0) PS Ethernet (if MaskPsEth also set) |
 
 Note that for FPGA V2, the Ethernet Control register can only be written to via the Firewire interface
 to avoid contention for the KSZ8851 PHY. The only exception is bit 29 (ClearErrN), which can also be written

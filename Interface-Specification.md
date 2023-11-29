@@ -29,6 +29,7 @@
 		- [Ethernet Control (Write)](#ethernet-control-write)
 		- [Example for FPGA V2](#example-for-fpga-v2)
 	- [Register 13: Dallas chip interface](#register-13-dallas-chip)
+	- [Register 15: Git Describe](#register-15-git-describe)
 - [5. Channel Register (Offset) Descriptions](#5-channel-register-offset-descriptions)
 	- [Offset 0: ADC Motor Current and Analog Input](#offset-0-adc-feedback)
 		- [Motor Current Feedback](#motor-current-feedback)
@@ -726,6 +727,29 @@ The command values are:
 |  10       | Enable, initialize and read first 64 bytes from memory address |
 |  11       | Continue reading next 64 bytes  |
 
+
+### Register 15: Git Describe
+
+This register provides information about the status of the git source tree when the firmware was built, relative to tags named "RevG", where G is the version number. This register was introduced after Firmware Rev 8, so all versions up to and including Rev 8 return 0. The format of the register is:
+
+| 31-4          |     3   |     2     |    1-0    |
+|:-------------:|:-------:|:---------:|:---------:|
+|   SHA         |    D    |     C     |   R       |
+
+The D ("dirty") bit is 1 if there were uncommitted changes in the git source tree.
+
+The C (commits) bit is 1 if there were any commits since the last Rev tag.
+
+The R bits indicate the relationship between the firmware version reported
+by [Register 7](#register-7-firmware-version) (F) and the version (G) of the most recent
+git tag, "RevG":
+
+| 1-0 | Relationship |  Meaning          |
+|:---:|:------------:|:-----------------:|
+|  0  |  F == G      | Actual release,"F", or post-release update, "F+" (if D or C) |
+|  1  |  F == G+1    | Pre-release firmware "F-" |
+|  2  |  F > G+1     | Should not happen, "F?"   |
+|  3  |  F < G       | Should not happen, "F?"   |
 
 ## 5. Channel Register (Offset) Descriptions
 

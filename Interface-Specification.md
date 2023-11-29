@@ -736,6 +736,8 @@ This register provides information about the status of the git source tree when 
 |:-------------:|:-------:|:---------:|:---------:|
 |   SHA         |    D    |     C     |   R       |
 
+The SHA bits are the git SHA of the last commit (7 hexadecimal digits)
+
 The D ("dirty") bit is 1 if there were uncommitted changes in the git source tree.
 
 The C (commits) bit is 1 if there were any commits since the last Rev tag.
@@ -745,7 +747,7 @@ by [Register 7](#register-7-firmware-version) (F) and the version (G) of the mos
 git tag, "RevG":
 
 | 1-0 | Relationship |  Meaning          |
-|:---:|:------------:|:-----------------:|
+|:---:|:-------------|:------------------|
 |  0  |  F == G      | Actual release,"F", or post-release update, "F+" (if D or C) |
 |  1  |  F == G+1    | Pre-release firmware "F-" |
 |  2  |  F > G+1     | Should not happen, "F?"   |

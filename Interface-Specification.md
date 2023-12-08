@@ -580,7 +580,7 @@ Bit assignments when reading from the register (all bits are 0 for FPGA V1):
 |  25        |   DestErr    |   DestErr    | Incorrect destination address |
 |  24        |  AccessErr   |   AccessErr  | Unable to access internal bus on FPGA |
 |  23        |  StateErr    |   Unused (0) | V2: Invalid state in link layer (KSZ8851) state machine |
-|  22        | SendStateErr | SendStateErr | Invalid state in send state machine |
+|  22        | EthStateErr  | EthStateErr  | Invalid state in Ethernet send/receive state machine |
 |  21        | Unused (0)   |   ClkOK      | V3: Clock detected (currently 200 MHz) |
 |  20        |   UDP        |   UDP        | System is operating in UDP mode (1) or Raw mode (0) |
 |  19        |  LinkStat    |   Unused (0) | V2: 1 -> Link On (for V3, see PortStatus below) |

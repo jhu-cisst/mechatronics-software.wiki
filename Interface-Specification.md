@@ -111,10 +111,10 @@ firmware has been compiled with debug data enabled.
 | V2, V3  | `ADDR_ETH` (4)  | Reserved    |  1000 (8)  | addr     | EthernetIO debug data |
 | V2      | `ADDR_ETH` (4)  | Reserved    |  1001 (9)  | addr     | KSZ8851 debug data |
 | V3      | `ADDR_ETH` (4)  | 0           |  1001 (9)  | addr     | Ethernet switch |
-| V3      | `ADDR_ETH` (4)  | Port (1-2)  |  1001 (9)  | addr     | RTL8211F debug data (Rev 8) |
+| V3      | `ADDR_ETH` (4)  | Port (1-4)  |  1001 (9)  | addr     | Low-level port debug |
 | V2      | `ADDR_ETH` (4)  | Reserved    |  1010 (a)  | addr     | KSZ8851 RunProgram |
 | V3      | `ADDR_ETH` (4)  | 0           |  1010 (a)  | addr     | Ethernet switch |
-| V3      | `ADDR_ETH` (4)  | Port (1-4)  |  1010 (a)  | addr     | Low-level port debug |
+| V3      | `ADDR_ETH` (4)  | Port (1-4)  |  1010 (a)  | addr     | Low-level port debug (continued) |
 | V2      | `ADDR_ETH` (4)  | Reserved    |  1010 (b)  | addr     | KSZ8851 RunProgram (continued) |
 | V3      | `ADDR_ETH` (4)  | 0           |  1011 (b)  | addr     | Ethernet switch |
 | V2, V3  | `ADDR_ETH` (4)  | Reserved    |  1100 (c)  | addr     | Received Ethernet packet |

@@ -107,20 +107,20 @@ The Ethernet debug data varies based on the FPGA board version and firmware vers
 firmware has been compiled with debug data enabled.
 
 | FPGA    | Bits 15-12      | Bits 11-8   | Bits 7-4   | Bits 3-0  | Description |
-|:------- |:--------------- |:-----------:|:------:|----------:|:------------|
-| V2,V3   | `ADDR_ETH` (4)  | Reserved    |  1000 (8)  | quad_addr     | EthernetIO debug data |
-| V2      | `ADDR_ETH` (4)  | Reserved    |  1001 (9)  | quad_addr     | KSZ8851 debug data |
-| V3      | `ADDR_ETH` (4)  | 0           |  1001 (9)  | quad_addr     | Reserved for Ethernet switch |
-| V3      | `ADDR_ETH` (4)  | Port (1-2)  |  1001 (9)  | quad_addr     | RTL8211F debug data (Firmware Rev 8) |
-| V2      | `ADDR_ETH` (4)  | Reserved    |  1010 (a)  | quad_addr     | First 16 quadlets of RunProgram |
-| V3      | `ADDR_ETH` (4)  | 0           |  1010 (a)  | quad_addr     | Reserved for Ethernet switch |
-| V3      | `ADDR_ETH` (4)  | Port (1-4)  |  1010 (a)  | quad_addr     | Low-level port debug |
-| V2      | `ADDR_ETH` (4)  | Reserved    |  1010 (b)  | quad_addr     | Last 16 quadlets of RunProgram |
-| V3      | `ADDR_ETH` (4)  | 0           |  1011 (b)  | quad_addr     | Reserved for Ethernet switch |
-| V2,V3   | `ADDR_ETH` (4)  | Reserved    |  1100 (c)  | quad_addr<br> | First 16 quadlets of received Ethernet packet |
-| V2,V3   | `ADDR_ETH` (4)  | Reserved    |  1101 (d)  | quad_addr<br> | First 16 quadlets of reply Ethernet packet |
-| V2,V3   | `ADDR_ETH` (4)  | Reserved    |  1110 (e)  | quad_addr<br> | First 16 quadlets of ReplyIndex |
-| V3,V3   | `ADDR_ETH` (4)  | Reserved    |  1111 (f)  | quad_addr<br> | Last 16 quadlets of ReplyIndex |
+|:------- |:--------------- |:-----------:|:----------:|--------- :|:------------|
+| V2, V3  | `ADDR_ETH` (4)  | Reserved    |  1000 (8)  | addr      | EthernetIO debug data |
+| V2      | `ADDR_ETH` (4)  | Reserved    |  1001 (9)  | addr      | KSZ8851 debug data |
+| V3      | `ADDR_ETH` (4)  | 0           |  1001 (9)  | addr      | Ethernet switch |
+| V3      | `ADDR_ETH` (4)  | Port (1-2)  |  1001 (9)  | addr      | RTL8211F debug data (Rev 8) |
+| V2      | `ADDR_ETH` (4)  | Reserved    |  1010 (a)  | addr      | KSZ8851 RunProgram |
+| V3      | `ADDR_ETH` (4)  | 0           |  1010 (a)  | addr      | Ethernet switch |
+| V3      | `ADDR_ETH` (4)  | Port (1-4)  |  1010 (a)  | addr      | Low-level port debug |
+| V2      | `ADDR_ETH` (4)  | Reserved    |  1010 (b)  | addr      | KSZ8851 RunProgram (continued) |
+| V3      | `ADDR_ETH` (4)  | 0           |  1011 (b)  | addr      | Ethernet switch |
+| V2, V3  | `ADDR_ETH` (4)  | Reserved    |  1100 (c)  | addr      | Received Ethernet packet |
+| V2, V3  | `ADDR_ETH` (4)  | Reserved    |  1101 (d)  | addr      | Reply Ethernet packet |
+| V2, V3  | `ADDR_ETH` (4)  | Reserved    |  1110 (e)  | addr      | EthernetIO ReplyIndex |
+| V3, V3  | `ADDR_ETH` (4)  | Reserved    |  1111 (f)  | addr      | EthernetIO ReplyIndex (continued) |
 
 | Bits 15-12          | Bits 11-7   | Bits 6-0          | Description     |
 |:------------------- |:-----------:|:-----------------:|:----------------|

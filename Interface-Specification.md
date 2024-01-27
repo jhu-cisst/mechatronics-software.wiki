@@ -604,7 +604,8 @@ Bit assignments when reading from the register (all bits are 0 for FPGA V1):
 |  20        |   UDP        |   UDP        | System is operating in UDP mode (1) or Raw mode (0) |
 |  19        |  LinkStat    |   Unused (0) | V2: 1 -> Link On (for V3, see PortStatus below) |
 |  18        |  EthIdle     |   Unused (0) | V2: 1 -> link layer (KSZ8851) state machine is idle |
-|  17:16     |  WaitInfo    |  Unused (00) | V2: State machine is waiting to receive (1), send (2) or flush (3) |
+|  17        |  WaitInfo    |     0        | V2: State machine is waiting to receive (1), send (2) or flush (3) |
+|  16        |     *        |   PsEth      | V3: PS Ethernet enabled, Rev 9 |
 |  15-8      |   RegData    | Port Status[2] | V2: Result of register read; V3: Status for Eth2 |
 |  7-0       |   RegData    | Port Status[1] | V2: Result of register read; V3: Status for Eth1 |
 

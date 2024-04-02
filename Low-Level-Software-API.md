@@ -14,7 +14,7 @@ For maximum efficiency (lowest latency), it is best to combine all information i
 the port (for Firewire, each transaction requires about 30 microseconds). These `block read` and `block write` commands
 are issued by the `BasePort` object, via the `ReadAllBoards` and `WriteAllBoards` methods, or the `ReadAllBoardsBroadcast` and `WriteAllBoardsBroadcast` methods, respectively.
 
-The `FirewirePort` API depends on the Linux `libraw1394` library. For real-time performance, RT-Firewire was an option, but is no longer supported. The `EthRawPort` API depends on a PCAP library and the `EthUdpPort` API depends on a standard socket library.
+The `FirewirePort` API depends on the Linux `libraw1394` library. For real-time performance, RT-Firewire was an option, but is no longer supported. The `EthRawPort` API depends on a PCAP library (`libpcap`) and the `EthUdpPort` API depends on a standard socket library.  On Ubuntu, `libpcap` can be installed using `apt install libpcap-dev`. Note that `libpcap` requires root capabilities; one option is to use the Linux `setcap` (set capabilities) command:  `sudo setcap cap_net_raw=eip <filename>`, where `<filename>` is the executable (e.g., `qladisp`).
 
 A typical use of the library (using `FirewirePort`) is as follows (see also the [qladisp test program (qladisp.cpp)](https://github.com/jhu-cisst/mechatronics-software/blob/master/tests/qladisp.cpp)):
 ``` cpp

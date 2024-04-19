@@ -187,45 +187,45 @@ This section documents the Real-Time Block Transfers that are used for motor con
 
 The following tables depict the block read and write packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware was originally designed to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus, the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written. Starting with Firmware Rev 8, and the introduction of the dRAC (dVRK-Si), the write block is no longer fixed size and therefore it contains a header quadlet that specifies the block length (in quadlets).
 
-Please note that N (number of axes/channels) is chosen to be 4 for the QLA, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7). Starting with Firmware Version 8, N is replaced by Nm (number of motors) and Ne (number of encoders). For the QLA, Nm = Ne = 4 and for the DQLA (dual QLA), Nm = Ne = 8, whereas for the dRAC, Nm = 10, Ne = 7.
+Please note that N (number of axes/channels) is chosen to be 4 for the QLA, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7). Starting with Firmware Version 8, N is replaced by Nm (number of motors) and Ne (number of encoders). For the QLA, Nm = Ne = 4 and for the DQLA (dual QLA), Nm = Ne = 8, whereas for the dRAC, Nm = 10, Ne = 7. The block read size is 2Nm+5Ne+4 quadlets and the block write size is Nm+1 quadlets.
 
 Block reads/writes are also performed for other purposes, such as reading/writing the FPGA PROM, QLA PROM, and Dallas 1-wire memory, which are described elsewhere.
 
 ### 3.1 Block Read Packet Format
 
-| Quadlet | QLA   |  dRAC  | Field (Rev 1-5)     | Field (Rev 6)           |  Field (Rev 7  )             |  Field (Rev 8)         |
-|:-------:|-------|--------|---------------------------|--------------------------- |--------------------------- |------------------------|
-|   0     |  0    |   0    | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) |
-|   1     |  1    |   1    | [Status](#register-0-status-read) | [Status](#register-0-status-read) | [Status](#register-0-status-read) | [Status](#register-0-status-read) |
-|   2     |  2    |   2    | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) |
-|   3     |  3    |   3    | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) |
-|   4     |  4    |   4    | [Pot / Cur 1](#offset-0-adc-feedback)  | [Pot / Cur 1](#offset-0-adc-feedback)  |  [Pot / Cur 1](#offset-0-adc-feedback)  | [Pot / Cur 1](#offset-0-adc-feedback)  |
-|         | ...   | ...    |    ...             |    ...             |    ...             |    ...             |
-| 4+Nm-1  |  7    |  13    | [Pot / Cur N](#offset-0-adc-feedback) | [Pot / Cur N](#offset-0-adc-feedback) | [Pot / Cur N](#offset-0-adc-feedback) | [Pot / Cur Nm](#offset-0-adc-feedback) |
-| 4+Nm    |  8    |  14    | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) |
-|         | ...   |  ...   |    ...             |    ...             |    ...             |    ...             |
-| 4+Nm+Ne-1 | 11  | 20     | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) | [Encoder Ne](#offset-5-encoder-counts) |
-| 4+Nm+Ne |  12   | 21     | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1  | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1  |
-|         | ...   | ...    |    ...             |    ...               |    ...              |
-| 4+Nm+2Ne-1 |   15  | 27 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N  | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) Ne  |
-| 4+Nm+2Ne |   16  | 28   | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 |
-|         |  ... | ....    |    ...             |    ...               |    ...              |
-| 4+Nm+3Ne-1 |  19   | 34   | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) Ne |
-| 4+Nm+3Ne  |  20    | 35   |                |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 |
+| Quadlet | QLA   | DQLA | dRAC | Field (Rev 1-5)     | Field (Rev 6)           |  Field (Rev 7  )             |  Field (Rev 8-9)         |
+|:-------:|-------|------|------|---------------------------|--------------------------- |--------------------------- |------------------------|
+|   0     |  0    |  0   |  0   | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) | [Timestamp](#33-timestamp) |
+|   1     |  1    |  1   |  1   | [Status](#register-0-status-read) | [Status](#register-0-status-read) | [Status](#register-0-status-read) | [Status](#register-0-status-read) |
+|   2     |  2    |  2   |  2   | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) | [Digital I/O](#register-10-digital-inputoutput-value) |
+|   3     |  3    |  3   |  3   | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) | [Temperature](#register-5-temperature) |
+|   4     |  4    |  4   |  4   | [Pot / Cur 1](#offset-0-adc-feedback)  | [Pot / Cur 1](#offset-0-adc-feedback)  |  [Pot / Cur 1](#offset-0-adc-feedback)  | [Pot / Cur 1](#offset-0-adc-feedback)  |
+|         | ...   | ...  | ...  |    ...             |    ...             |    ...             |    ...             |
+| 4+Nm-1  |  7    | 11   | 13   | [Pot / Cur N](#offset-0-adc-feedback) | [Pot / Cur N](#offset-0-adc-feedback) | [Pot / Cur N](#offset-0-adc-feedback) | [Pot / Cur Nm](#offset-0-adc-feedback) |
+| 4+Nm    |  8    | 12   | 14    | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) | [Encoder 1](#offset-5-encoder-counts) |
+|         | ...   | ...  | ...   |    ...             |    ...             |    ...             |    ...             |
+| 4+Nm+Ne-1 | 11  | 19   | 20    | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) | [Encoder N](#offset-5-encoder-counts) | [Encoder Ne](#offset-5-encoder-counts) |
+| 4+Nm+Ne |  12   | 20   | 21    | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 1 | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1  | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) 1  |
+|         | ...   | ...  | ...   |    ...             |    ...               |    ...              |
+| 4+Nm+2Ne-1 |  15  | 27 |  27   | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt)+Q1 N | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) N  | [Encoder Vel (DT)](#offset-6-encoder-velocity-dt) Ne  |
+| 4+Nm+2Ne |   16  | 28  |  28   | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 1  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) 1 |
+|          |  ...  | ... | ....  |    ...             |    ...               |    ...              |
+| 4+Nm+3Ne-1 |  19   | 35 | 34   | [Encoder Vel (DP)](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1)+Q5 N  | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) N | [Encoder Accel Q1](#offset-7-encoder-velocity-dp-or-encoder-accel-q1) Ne |
+| 4+Nm+3Ne  |  20    | 36 | 35   |                |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 | [Encoder Accel Q5](#offset-9-encoder-accel-q5) 1 |
 |         |           |      |                |                      |    ...              |    ...              |
-| 4+Nm+4Ne-1 | 23    | 41   |                |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) N | [Encoder Accel Q5](#offset-9-encoder-accel-q5) Ne |
-| 4+Nm+4Ne   | 24    | 42   |                |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  |
+| 4+Nm+4Ne-1 | 23    | 43 | 41   |                |                      | [Encoder Accel Q5](#offset-9-encoder-accel-q5) N | [Encoder Accel Q5](#offset-9-encoder-accel-q5) Ne |
+| 4+Nm+4Ne   | 24    | 44 | 42   |                |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  | [Encoder Running Counter](#offset-10-encoder-running-counter) 1  |
 |             |       |      |                    |                      |    ...              |    ...              |
-| 4+Nm+5Ne-1 | 27    | 48  |                    |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) N  | [Encoder Running Counter](#offset-10-encoder-running-counter) Ne  |
-| 4+Nm+5Ne   | 28    | 49  |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) 1 |
+| 4+Nm+5Ne-1 | 27    | 51 | 48  |                    |                      | [Encoder Running Counter](#offset-10-encoder-running-counter) N  | [Encoder Running Counter](#offset-10-encoder-running-counter) Ne  |
+| 4+Nm+5Ne   | 28    | 52 | 49  |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) 1 |
 |             |       |      |                    |                      |                     |    ...              |
-| 4+2Nm+5Ne-1 | 31  | 58   |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) Nm |
+| 4+2Nm+5Ne-1 | 31  | 59  | 58  |                    |                      |                                                                  | [Motor Status](#offset-12-motor-status) Nm |
 
 ### 3.2 Block Write Packet Format
 
 A block write to one board consists of the following packet. For a broadcast block write, multiple packets (one for each board) are concatenated into a single packet.
 
-| Quadlet       |  QLA  |  dRAC |  Field (Rev 1-7)      |   Field (Rev 8)    |
+| Quadlet       |  QLA  |  dRAC |  Field (Rev 1-7)      |   Field (Rev 8-9)    |
 |:-------------:|-------|-------|---------------------- |--------------------|
 |    0          |   0   |   0   | Valid, Board-id, [Motor Current 1](#offset-1-dac-motor-currents) | Header (board-id, num-quadlets) |
 |    1          |   1   |   1   | Valid, Board-id, [Motor Current 2](#offset-1-dac-motor-currents) | Valid, [Motor Current 1](#offset-1-dac-motor-currents) |

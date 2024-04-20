@@ -592,15 +592,15 @@ Bit assignments when reading from the register (all bits are 0 for FPGA V1):
 |------------|:-------------|:-------------|:------------------------------|
 |  31        |      1       |      0       |                               |
 |  30        |   ReqErr     |      1       | V2: Unable to access KSZ8851 registers |
-|  29        |   InitOK     |   EthPort    | V2: PHY initialization successful; V3: 0 -> Eth1, 1 -> Eth2 |
+|  29        |   InitOK     |      0       | V2: PHY initialization successful; V3: Reserved (was EthPort in Rev 8) |
 |  28        |   FrameErr   |   FrameErr   | Unsupported Ethernet frame (not Raw, IPv4 or ARP) |
 |  27        |   IPv4Err    |   IPv4Err    | IPv4 header error (protocol not UDP or ICMP or header version not 4) |
 |  26        |   UDPErr     |   UDPErr     | UDP port not 1394   |
 |  25        |   DestErr    |   DestErr    | Incorrect destination address |
 |  24        |  AccessErr   |   AccessErr  | Unable to access internal bus on FPGA |
-|  23        |  StateErr    |   Unused (0) | V2: Invalid state in link layer (KSZ8851) state machine |
+|  23        |  StateErr    |   Clk125OK   | V2: Invalid state in link layer (KSZ8851) state machine; V3: 125 MHz clock ok, Rev 9 |
 |  22        | EthStateErr  | EthStateErr  | Invalid state in Ethernet send/receive state machine |
-|  21        | Unused (0)   |   ClkOK      | V3: Clock detected (currently 200 MHz) |
+|  21        | Unused (0)   |   Clk200OK   | V3: 200 MHz clock ok |
 |  20        |   UDP        |   UDP        | System is operating in UDP mode (1) or Raw mode (0) |
 |  19        |  LinkStat    |   Unused (0) | V2: 1 -> Link On (for V3, see PortStatus below) |
 |  18        |  EthIdle     |   Unused (0) | V2: 1 -> link layer (KSZ8851) state machine is idle |
@@ -617,9 +617,9 @@ The Port Status bits (for Eth1 and Eth2) are defined as follows:
 |    6       |  hasIRQ     | 1 -> PHY IRQ is connected to FPGA (V3.1+) |
 |    5       |  LinkStat   | 1 -> Link On  |
 |    4:3     | LinkSpeed   | Link operating at 10 Mbps (0), 100 Mbps (1), 1000 Mbps (2) |
-|    2       | RecvErr     | First byte in receive FIFO does not match expectation |
-|    1       | SendOvf     | Packet discarded due to Tx fifo full |
-|    0       | PsEth       | 1 -> PS Ethernet enabled (access to PHY) |
+|    2       |    0        | Reserved (was RecvErr in Rev 8) |
+|    1       |    0        | Reserved (was SendOvf in Rev 8) |
+|    0       |    0        | Reserved (was PsEth in Rev 8) |
 
 #### Ethernet Control (Write)
 
@@ -639,7 +639,8 @@ Bit assignments when writing to the register for FPGA V2 and V3:
 
 | Bits       | FPGA V3    | Description          |
 |------------|:-----------|:---------------------|
-|  31-30     | 0          | Reserved             |
+|  31        | 0          | Reserved             |
+|  30        | ClearErrS  | Clear Ethernet switch errors, Rev 9 |
 |  29        | ClearErrN  | Clear network layer (EthernetIO) errors |
 |  28        | MaskL      | Mask for Port Control bits |
 |  27        | MaskIRQ    | Mask for Port IRQ disable  |
@@ -657,11 +658,11 @@ The Port Control bits (for Eth1 and Eth2) are defined as follows:
 |    7       | Reset       | Reset RTL8211F PHY (if MaskReset also set) |
 |    6       | IRQdisable  | Disable IRQ from PHY (if MaskIRQ also set) |
 |    5       | IRQsw       | Generate software IRQ (if MaskL also set) |
-|    4       | ClearErrors | Clear link layer errors (if MaskL also set) |
+|    4       | 0           | Reserved (was ClearErrors in Rev 8) |
 |    3       | 0           | Reserved |
-|    2       | RecvFifoReset | Reset receive FIFO (if MaskL also set), Rev 8 only |
-|    1       | SendFifoReset | Reset send FIFO (if MaskL also set), Rev 8 only |
-|    0       | PsEth         | Enable(1)/Disable(0) PS Ethernet (if MaskPsEth also set), Rev 8 only |
+|    2       | 0           | Reserved (was RecvFifoReset in Rev 8) |
+|    1       | 0           | Reserved (was SendFifoReset in Rev 8) |
+|    0       | 0           | Reserved (was PsEth in Rev 8) |
 
 Note that for FPGA V2, the Ethernet Control register can only be written to via the Firewire interface
 to avoid contention for the KSZ8851 PHY. The only exception is bit 29 (ClearErrN), which can also be written

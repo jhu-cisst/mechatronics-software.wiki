@@ -404,21 +404,52 @@ programmed. Reboot is currently not supported for FPGA Rev 3+.
 
 ### Registers 1-2: Physical Layer Chip Read and Write
 Access to the IEEE-1394 (Firewire) Physical Layer (PHY) chip is an advanced feature (use with caution).
-Send a command through Control Register (1) and Read from Data Register (2).
+Send a command through the Control Register (1) and read from the Data Register (2). In mechatronics-firmware
+(Verilog), these are defined as REG_PHYCTRL and REG_PHYDATA, respectively, whereas in mechatronics-software
+(C++), these are defined as FW_PHY_REQ and FW_PHY_RESP, respectively. All FireWire PHY registers are 8-bits
+wide.
+
+#### Write to FireWire PHY register
+
+To write `Data` to the register specified by `Addr`, use the following format when writing to FW_PHY_REQ (1):
+
+|  Bits 31-13   | Bit 12   | Bits 11-8     | Bits 7-0 |
+|:--------------|:--------:|:-------------:|:--------:|
+|  Reserved (0) |   1      | Addr          |  Data    |
+
+
+#### Read from FireWire PHY register
+
+To read from the register specified by `Addr`, first use the following format when writing to FW_PHY_REQ (1):
+
+|  Bits 31-13   | Bit 12   | Bits 11-4     | Bits 3-0 |
+|:--------------|:--------:|:-------------:|:--------:|
+|  Reserved (0) |   0      | Reserved (0)  |  Addr    |
+
+Then, read the result (`Data`) from FW_PHY_RESP (2):
+
+|  Bits 31-16   | Bits 15-12 | Bits 11-8  | Bits 7-0 |
+|:--------------|:----------:|:----------:|:--------:|
+|  Reserved (0) |   Status   |   Addr     |  Data    |
+
+Note that `Addr` should be equal to the value written to FW_PHY_REQ and `Status` provides low-level
+FireWire status information (not expected to be of interest):
+
+| Bit  | Description     |
+|------|:----------------|
+| 15   | ARB_RESET_GAP   |
+| 14   | SUBACTION_GAP   |
+| 13   | BUS_RESET_START |
+| 12   | PHY_INTERRUPT   |
 
 ``` sh
- # 0x01: phy ctrl 0x02: phy data
- # phy ctrl data format 
- # bit   12: 1 write 0 read
- # bit 11-4: 8 bit data 
- # bit  3-0: 4 bit addr
- # phy register format 
- # 0x0  | 6: phycial ID | 1:R | 1:PS |
- Example 2: Read phy register located at 0x0
- ~@: ./quad1394 0x01 0x0000
+ Example 1: Read PHY register 0 by writing to register 1 and then reading from register 2
+ ~@: ./quad1394 1 0
+ ~@: ./quad1394 2
     0x00000004  
 
- # Phy data = 0b00000100, so physical id = 0b000001, R = 0 PS = 0
+ # The format of Register 0 is | 6: physical ID | 1:R | 1:PS |
+ # 0x00000004 -> Data = 0b00000100, so physical id = 0b000001, R = 0 PS = 0
 ```
 
 Reference: Book Chapter 11/22 

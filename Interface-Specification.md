@@ -189,7 +189,7 @@ The following tables depict the block read and write packet formats expected by 
 
 Please note that N (number of axes/channels) is chosen to be 4 for the QLA, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7). Starting with Firmware Version 8, N is replaced by M (number of motors) and E (number of encoders). For the QLA, M = E = 4 and for the DQLA (dual QLA), M = E = 8, whereas for the dRAC, M = 10, E = 7. The block read size is 2M+5E+4 quadlets and the block write size is M+1 quadlets.
 
-Rev 10 introduces the (dRAC)+SUJ combination, where 12 analog potentiometer values are appended, using 6 fields (A=6). For all other configurations, A=0.
+Rev 10 introduces the (dRAC)+SUJ combination, where 10 analog potentiometer values are appended, using 5 fields (A=5). For all other configurations, A=0.
 Rev 10 also appends the motor command values at the end of the packet, but only for a standard block read (i.e., not in the broadcast block read).
 
 Block reads/writes are also performed for other purposes, such as reading/writing the FPGA PROM, QLA PROM, and Dallas 1-wire memory, which are described elsewhere.
@@ -225,10 +225,10 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 | 4+2M+5E-1   | 31  | 59   | 58   | 58   |                                                      |                                                        |                                                       | [Motor Status](#offset-12-motor-status) M             | [Motor Status](#offset-12-motor-status) M             |
 | 4+2M+5E     |     |      |      | 59   |                                                      |                                                        |                                                       |                                                       | Analog 1a / 1b                                        |
 |             |     |      |      | ...  |                                                      |                                                        |                                                       |                                                       | ...                                                   |
-| 4+2M+5E+A-1 |     |      |      | 64   |                                                      |                                                        |                                                       |                                                       | Analog Aa / Ab                                        |
-| 4+2M+5E+A   | 32  | 60   | 59   | 65   |                                                      |                                                        |                                                       |                                                       | Motor Command 1                                       |
+| 4+2M+5E+A-1 |     |      |      | 63   |                                                      |                                                        |                                                       |                                                       | Analog Aa / Ab                                        |
+| 4+2M+5E+A   | 32  | 60   | 59   | 64   |                                                      |                                                        |                                                       |                                                       | Motor Command 1                                       |
 |             | ... | ...  | ...  | ...  |                                                      |                                                        |                                                       |                                                       | ...                                                   |
-| 4+3M+5E+A-1 | 35  | 67   | 68   | 74   |                                                      |                                                        |                                                       |                                                       | Motor Command M                                       |
+| 4+3M+5E+A-1 | 35  | 67   | 68   | 73   |                                                      |                                                        |                                                       |                                                       | Motor Command M                                       |
 
 ### 3.2 Block Write Packet Format
 
@@ -518,16 +518,16 @@ A quadlet write to address 0x06 will change the state of the digital outputs tha
 It is necessary to set the Mask bit to 1 to be able to set the corresponding digital output to the specified Value.
 For the QLA, Mask bits 15-12 and Value bits 7-4 are not used. For the DQLA, they are used to set the digital outputs for QLA 2.
 
-Reading from address 0x06 returns the current values of the digital outputs (there are no mask bits).
+Reading from address 0x06 returns the current values of the digital outputs (there are no mask bits). Note that the first digital output is DOUT1.
 
 Example 1: Set DOUT1 to 1
 ```sh
-~@: ./quad1394 6 0011
+~@: ./quad1394 6 0101
 ```
 
 Example 2: Set DOUT2 to 0
 ```sh
-~@: ./quad1394 6 0020
+~@: ./quad1394 6 0200
 ```
 
 ### Register 7: Firmware Version 

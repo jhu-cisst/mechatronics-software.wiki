@@ -287,16 +287,16 @@ The meaning for each bit is shown in the following table. Note that many fields 
 | 27-24 | Rotary Switch      |                         |                              |        |
 |    23 | Watchdog Timeout   |                         |                              |        |
 |    22 | Board-specific     | DAC type (Rev 8+)       | DAC type, QLA 2              | Is ECM |
-|    21 | Board-specific     | DOUT cfg valid (Rev 5+) | DAC type, QLA 1              | Unused (0) |
-|    20 | Board-specific     | DOUT cfg (Rev 5+)       | Unused (0)                   | Unused (0) |
+|    21 | Board-specific     | DOUT cfg valid (Rev 5+) | DAC type, QLA 1              | dSIB-Si present (Rev 10+) |
+|    20 | Board-specific     | DOUT cfg (Rev 5+)       | Unused (0)                   | dSIB-Z-Si present (Rev 10+) |
 |    19 | Board-specific     | Motor voltage good      | Motor voltage good (QLA 1+2) | Motor voltage good |
 |    18 | Board-specific     | Power enable control    | Power enable control (QLA 1+2) | Power enable control |
 |    17 | Board-specific     | Safety relay status     | Unused (0)                   | Safety relay status |
 |    16 | Board-specific     | Safety relay control    | Safety relay control (QLA 1+2) | Safety relay control |
 |    15 | Board-specific     | Motor pwr fault (Rev 6+) | Motor voltage good (QLA 2)  | Unused (0) |
-|    14 | Board-specific     | Safety circuit (Rev 8+) | Motor voltage good (QLA 1)   | Safety circuit (Rev 8+) |
-|    13 | Board-specific     | Unused (0)              | DQLA IO-exp ok (QLA 2)       | Unused (0) |
-|    12 | Board-specific     | QLA IO-exp present (Rev 8+) | DQLA IO-exp ok (QLA 1)   | Unused (0) |
+|    14 | Board-specific     | Safety circuit (Rev 8+) | Motor voltage good (QLA 1)   | Safety circuit (Rev 10+) |
+|    13 | Board-specific     | Unused (0)              | DQLA IO-exp ok (QLA 2)       | Has SUJ Pots (Rev 10+) |
+|    12 | Board-specific     | QLA IO-exp present (Rev 8+) | DQLA IO-exp ok (QLA 1)   | Enable SUJ Check (Rev 10+) |
 |    11 | Board-specific     | QLA amp status 4        | DOUT config valid (QLA 2)    | Unused (0) |
 |    10 | Board-specific     | QLA amp status 3        | DOUT config valid (QLA 1)    | Unused (0) |
 |     9 | Board-specific     | QLA amp status 2        | DOUT config (QLA 2)          | Unused (0) |
@@ -316,7 +316,7 @@ The meaning for each bit is shown in the following table. Note that many fields 
 | DAC type        | 0=4xLTC2601, 1=1xLTC2604 |
 | DOUT cfg        | Digital output configuration: 0=MOSFET, 1=Bidirectional |
 | Motor pwr fault | 1=motor power fault detected (Rev 6+, with QLA 1.4+) |
-| Safety circuit  | 1=safety circuit voltage present (Rev 8+, with QLA 1.5+) |
+| Safety circuit  | 1=safety circuit voltage present (Rev 8+, with QLA 1.5+, Rev 10+, with DRAC) |
 | QLA IO-exp present | 1=detected MAX7317 I/O expander on QLA (present on QLA Rev 1.5+) |
 | DQLA IO-exp ok  | 1=successfully initialized MAX7301 I/O expander on DQLA (one for each QLA) |
 | QLA amp status  | 0=fault, 1=enabled (deprecated in Rev 8+, use Motor Status register instead) |
@@ -331,6 +331,8 @@ The firmware detects which configuration is used based on whether the DAC MOSI p
 in the status register.
 
 QLA Rev 1.5+ contains an I/O Expander (MAX7317) that is auto-detected by the firmware (Rev 8+).
+
+DRAC Rev 10+ supports SUJ potentiometer feedback via the real-time read packet, if Has SUJ Pots is set.
 
 #### Rotary Switch 
 A rotary switch is available on each FPGA controller board. Its value can be used as the identifier for each board set, when multiple board sets are daisy-chained to control more than 4 motors. This is important because the computer program needs to specify the destination ID in the packet header, which is automatically assigned by the IEEE-1394 physical layer. The rotary switch value is bits 24-27 in the Status data. In the example Status read, the rotary switch is set to 5.
@@ -359,7 +361,10 @@ The bits definitions are as follows:
 |    18  | Power enable control |
 |    17  | Mask for safety relay |
 |    16  | Safety relay control |
-| 15-12  | Unused (0)        |
+|    15  | Mask for DRAC SUJ pot availability (Rev 10+) |
+|    14  | Mask for DRAC SUJ pot check (Rev 10+) |
+|    13  | DRAC SUJ pots available (Rev 10+) |
+|    12  | Enable DRAC SUJ pot check (Rev 10+) |
 |  11-8  | Masks for QLA amplifier enable |
 |   7-4  | Unused (0) |
 |   3-0  | QLA Amplifier enable control |

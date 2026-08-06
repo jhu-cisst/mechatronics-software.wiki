@@ -35,6 +35,7 @@
 		- [Motor Current Feedback](#motor-current-feedback)
 		- [Analog (e.g., Potentiometer) Feedback](#analog-eg-potentiometer-feedback)
 	- [Offset 1: DAC Motor Currents](#offset-1-dac-motor-currents)
+	- [Offset 2: Extra Data](#offset-2-extra-data)
 	- [Offset 4: Encoder Preload](#offset-4-encoder-preload)
 	- [Offset 5: Encoder Counts](#offset-5-encoder-counts)
 	- [Offset 6: Encoder Velocity (DT)](#offset-6-encoder-velocity-dt)
@@ -189,7 +190,7 @@ The following tables depict the block read and write packet formats expected by 
 
 Please note that N (number of axes/channels) is chosen to be 4 for the QLA, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7). Starting with Firmware Version 8, N is replaced by M (number of motors) and E (number of encoders). For the QLA, M = E = 4 and for the DQLA (dual QLA), M = E = 8, whereas for the dRAC, M = 10, E = 7. The block read size is 2M+5E+4 quadlets and the block write size is M+1 quadlets.
 
-Rev 10 introduces the (dRAC)+SUJ combination, where 10 analog potentiometer values are appended, using 5 fields (A=5). For all other configurations, A=0.
+Rev 10 introduces the (dRAC)+SUJ combination, where 10 analog potentiometer values are appended, using 5 extra fields (X=5). For all other configurations, X=0.
 Rev 10 also appends the motor command values at the end of the packet, but only for a standard block read (i.e., not in the broadcast block read).
 
 Block reads/writes are also performed for other purposes, such as reading/writing the FPGA PROM, QLA PROM, and Dallas 1-wire memory, which are described elsewhere.
@@ -223,12 +224,12 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 | 4+M+5E      | 28  | 52   | 49   | 49   |                                                      |                                                        |                                                       | [Motor Status](#offset-12-motor-status) 1             | [Motor Status](#offset-12-motor-status) 1             |
 |             | ... | ...  | ...  | ...  |                                                      |                                                        |                                                       |    ...                                                | ...                                                   |
 | 4+2M+5E-1   | 31  | 59   | 58   | 58   |                                                      |                                                        |                                                       | [Motor Status](#offset-12-motor-status) M             | [Motor Status](#offset-12-motor-status) M             |
-| 4+2M+5E     |     |      |      | 59   |                                                      |                                                        |                                                       |                                                       | Analog 1a / 1b                                        |
+| 4+2M+5E     |     |      |      | 59   |                                                      |                                                        |                                                       |                                                       | [SUJ Pot 1a / 1b](#offset-2-extra-data)                                         |
 |             |     |      |      | ...  |                                                      |                                                        |                                                       |                                                       | ...                                                   |
-| 4+2M+5E+A-1 |     |      |      | 63   |                                                      |                                                        |                                                       |                                                       | Analog Aa / Ab                                        |
-| 4+2M+5E+A   | 32  | 60   | 59   | 64   |                                                      |                                                        |                                                       |                                                       | Motor Command 1                                       |
+| 4+2M+5E+X-1 |     |      |      | 63   |                                                      |                                                        |                                                       |                                                       | [SUJ Pot Xa / Xb](#offset-2-extra-data)                                        |
+| 4+2M+5E+X   | 32  | 60   | 59   | 64   |                                                      |                                                        |                                                       |                                                       | Motor Command 1                                       |
 |             | ... | ...  | ...  | ...  |                                                      |                                                        |                                                       |                                                       | ...                                                   |
-| 4+3M+5E+A-1 | 35  | 67   | 68   | 73   |                                                      |                                                        |                                                       |                                                       | Motor Command M                                       |
+| 4+3M+5E+X-1 | 35  | 67   | 68   | 73   |                                                      |                                                        |                                                       |                                                       | Motor Command M                                       |
 
 ### 3.2 Block Write Packet Format
 
@@ -902,6 +903,23 @@ Example: Set Axis 3 motor current to +254 mA
 ``` sh
  ~@: ./quad1394 31 8500
 ```
+### Offset 2: Extra Data
+This offset is used to provide extra data in the real-time block read packet. Currently, it is only used by the dRAC firmware to return the SUJ potentiometer values, if available (i.e., if dSIB-Si and dSIB-Z-Si are present).  In this case, 5 channels are used to return the primary/redundant pots for the 5 SUJ axes. The first channel is used for the Z axis pot and the other four channels are used for the rotary pots.
+
+The format of the extra data quadlet is as follows:
+
+| Bit | Description |
+| --- | ---   |
+| 31  | valid |
+| 30  | dsib_z_si_present (for Z pot) or adc_valid (for rotary pots) |
+| 29  | dsib_si_present (for Z pot) or essj_present (for rotary pots) |
+| 28  | reserved (0) |
+| 27:16 | pot 2 value |
+| 15:12 | z_pot_id (channel 1) or reserved (0) |
+| 11:0  | pot 1 value |
+
+Note that bit 31 is a summary "valid" bit, so it is only necessary to verify that this bit is set.  Bits 30 and 29 are provided for troubleshooting. The `z_pot_id` field returns information about which Z pot is connected to this system, and can be used by the higher-level software to verify correct cabling. 
+
 ### Offset 4: Encoder Preload 
 Preload encoder counts into the encoder register in the FPGA.
 

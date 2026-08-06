@@ -294,7 +294,7 @@ The meaning for each bit is shown in the following table. Note that many fields 
 |    18 | Board-specific     | Power enable control    | Power enable control (QLA 1+2) | Power enable control |
 |    17 | Board-specific     | Safety relay status     | Unused (0)                   | Safety relay status |
 |    16 | Board-specific     | Safety relay control    | Safety relay control (QLA 1+2) | Safety relay control |
-|    15 | Board-specific     | Motor pwr fault (Rev 6+) | Motor voltage good (QLA 2)  | Unused (0) |
+|    15 | Board-specific     | Motor pwr fault (Rev 6+) | Motor voltage good (QLA 2)  | ESSJ present (Rev 10+) |
 |    14 | Board-specific     | Safety circuit (Rev 8+) | Motor voltage good (QLA 1)   | Safety circuit (Rev 10+) |
 |    13 | Board-specific     | Unused (0)              | DQLA IO-exp ok (QLA 2)       | Has SUJ Pots (Rev 10+) |
 |    12 | Board-specific     | QLA IO-exp present (Rev 8+) | DQLA IO-exp ok (QLA 1)   | Enable SUJ Check (Rev 10+) |

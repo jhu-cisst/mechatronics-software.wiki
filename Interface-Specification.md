@@ -34,7 +34,7 @@
 	- [Offset 0: ADC Motor Current and Analog Input](#offset-0-adc-feedback)
 		- [Motor Current Feedback](#motor-current-feedback)
 		- [Analog (e.g., Potentiometer) Feedback](#analog-eg-potentiometer-feedback)
-	- [Offset 1: DAC Motor Currents](#offset-1-dac-motor-currents)
+	- [Offset 1: Motor Command](#offset-1-motor-command)
 	- [Offset 2: Extra Data](#offset-2-extra-data)
 	- [Offset 4: Encoder Preload](#offset-4-encoder-preload)
 	- [Offset 5: Encoder Counts](#offset-5-encoder-counts)
@@ -167,7 +167,7 @@ Detailed description of each register is available below.
 | | 14 | Unused | |
 | | 15 | Unused | |
 | 1-4 (Channel Select) | 0 | [ADC Data Register](#offset-0-adc-feedback) | |
-| | 1 | [DAC Control](#offset-1-dac-motor-currents) | [DAC Control](#offset-1-dac-motor-currents) |
+| | 1 | [Motor Command](#offset-1-motor-command) | [Motor Command](#offset-1-motor-command) |
 | | 2 | Unused |
 | | 3 | Unused |
 | | 4 | [Quadrature Encoder Preload](#offset-4-encoder-preload) |
@@ -184,9 +184,9 @@ Detailed description of each register is available below.
 
 ## 3. Block Transfers
 
-This section documents the Real-Time Block Transfers that are used for motor control. The Control PC obtains feedback data by performing [Block Read](#31-block-read-packet-format), computes the control signals (motor currents) and then performs a [Block Write](#32-block-write-packet-format). The Real-Time Block Transfers are performed by writing to `ADDR_MAIN` (0). Note that only bits 15-12 must be set to 0 (the FPGA firmware ignores bits 11-0), but by convention an address of 0 should be used.
+This section documents the Real-Time Block Transfers that are used for motor control. The Control PC obtains feedback data by performing [Block Read](#31-block-read-packet-format), computes the motor control signals (usually motor currents) and then performs a [Block Write](#32-block-write-packet-format). The Real-Time Block Transfers are performed by writing to `ADDR_MAIN` (0). Note that only bits 15-12 must be set to 0 (the FPGA firmware ignores bits 11-0), but by convention an address of 0 should be used.
 
-The following tables depict the block read and write packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware was originally designed to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus, the MSB of each Motor Current data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written. Starting with Firmware Rev 8, and the introduction of the dRAC (dVRK-Si), the write block is no longer fixed size and therefore it contains a header quadlet that specifies the block length (in quadlets).
+The following tables depict the block read and write packet formats expected by the FPGA, as well as how it interprets the data fields. The FPGA firmware was originally designed to handle write blocks of a fixed size due to the simplicity and reliability of such an approach. Thus, the MSB of each Motor Command data quadlet is interpreted as a valid bit, which is set by software to indicate to the FPGA whether or not the corresponding device is to be written. Starting with Firmware Rev 8, and the introduction of the dRAC (dVRK-Si), the write block is no longer fixed size and therefore it contains a header quadlet that specifies the block length (in quadlets).
 
 Please note that N (number of axes/channels) is chosen to be 4 for the QLA, but can be changed to support other hardware. The block read data should have 4N+4 quadlets (for Firmware Version 1-6) or 6N+4 quadlets (for Firmware Version 7) and the block write data should have N quadlets (for Firmware Version 1-6, where the PC software allocates N+1, but only sends a block of size N, as explained below) or N+1 quadlets (for Firmware Version 7). Starting with Firmware Version 8, N is replaced by M (number of motors) and E (number of encoders). For the QLA, M = E = 4 and for the DQLA (dual QLA), M = E = 8, whereas for the dRAC, M = 10, E = 7. The block read size is 2M+5E+4 quadlets and the block write size is M+1 quadlets.
 
@@ -237,16 +237,16 @@ A block write to one board consists of the following packet. For a broadcast blo
 
 | Quadlet       |  QLA  |  dRAC |  Field (Rev 1-7)      |   Field (Rev 8-10)    |
 |:-------------:|-------|-------|---------------------- |--------------------|
-|    0          |   0   |   0   | Valid, Board-id, [Motor Current 1](#offset-1-dac-motor-currents) | Header (board-id, num-quadlets) |
-|    1          |   1   |   1   | Valid, Board-id, [Motor Current 2](#offset-1-dac-motor-currents) | Valid, [Motor Current 1](#offset-1-dac-motor-currents) |
+|    0          |   0   |   0   | Valid, Board-id, [Motor Command 1](#offset-1-motor-command) | Header (board-id, num-quadlets) |
+|    1          |   1   |   1   | Valid, Board-id, [Motor Command 2](#offset-1-motor-command) | Valid, [Motor Command 1](#offset-1-motor-command) |
 |               | ...   | ...   |    ...                |    ...                |
-|    M-1       |   3   |   9   | Valid, Board-id, [Motor Current N](#offset-1-dac-motor-currents) | Valid, [Motor Current M-1](#offset-1-dac-motor-currents) |
-|    M         |   4   |  10   |[Power / Relay Control](#register-0-status-write) (*) | Valid, [Motor Current M](#offset-1-dac-motor-currents) |
+|    M-1       |   3   |   9   | Valid, Board-id, [Motor Command N](#offset-1-motor-command) | Valid, [Motor Command M-1](#offset-1-motor-command) |
+|    M         |   4   |  10   |[Power / Relay Control](#register-0-status-write) (*) | Valid, [Motor Command M](#offset-1-motor-command) |
 |    M+1       |   5   |  11   |                       |  [Power / Relay Control](#register-0-status-write) |
 
-Valid: Most significant bit (Bit 31) must be set to 1; otherwise, firmware will ignore the motor current
+Valid: Most significant bit (Bit 31) must be set to 1; otherwise, firmware will ignore the motor command
 
-Board-id: Bits 27-24 must be set to board-id (prior to Firmware Rev 8); otherwise, firmware will ignore the motor current (this safety check was introduced for the broadcast write)
+Board-id: Bits 27-24 must be set to board-id (prior to Firmware Rev 8); otherwise, firmware will ignore the motor command (this safety check was introduced for the broadcast write)
 
 \* Firmware Rev 1-6 does not support the Power/Relay Control field, thus the mechatronics software sends this field separately as a quadlet write command. The Rev 7+ firmware includes this field, but only sends the lower 20 bits, which are the ones used for power and relay control (the upper 12 bits are set to 0). For dRAC, only bits 19-16 are used; the lowest 16 bits (15-0) are unused.
 
@@ -836,7 +836,7 @@ git tag, "RevG":
 
 ### Offset 0: ADC Feedback
 
-The ADC Feedback consists of a 16-bit motor current and a 16-bit analog input (e.g., potentiometer), as described below. The motor current is the least significant 16-bits and the analog input is the most significant 16-bits.
+The ADC Feedback consists of a 16-bit measured motor current and a 16-bit analog input (e.g., potentiometer), as described below. The motor current is the least significant 16-bits and the analog input is the most significant 16-bits.
 
 #### Motor Current Feedback
  
@@ -874,9 +874,28 @@ Example: Sample potentiometer voltage quadlet read for Axis 3
 
 The analog input for Axis 3 is `Vm` = 0x047F × 0.00006866559 = 0.079 V. If the analog input is a potentiometer voltage, you will also need hardware specific information to convert the POT voltage into either translation or rotation units.
 
-### Offset 1: DAC Motor Currents 
+### Offset 1: Motor Command
 
-For each QLA axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output the commanded motor current. The relationship between DAC counts and commanded motor current is shown in the following table. For QLA 1.5+, it is possible to use the DAC to specify motor voltage, instead of current. Also, QLA 1.5+ can use either 4xLTC2601 (1 per channel), or 1xLTC2064 quad DAC for all 4 channels. The dRAC uses PWM duty cycle, rather than a DAC, to specify either the commanded motor voltage or current.
+This was previously called DAC Motor Currents, because it was the value sent to the QLA digital-to-analog converter (DAC), and the linear amplifier used the analog voltage to set a desired motor current. It was renamed because: (1) for QLA 1.5+, the amplifier can be configured to use the DAC voltage output to set the desired motor voltage (instead of motor current), and (2) the dRAC does not have a DAC and instead uses this value either as a PWM duty cycle (when configured for motor voltage control), or as a setpoint to a closed-loop current controller implemented in the FPGA firmware (when configured for motor current control).
+
+Firmware Rev 8+ register format:
+
+| Bit   | Description |
+| ----- | ----------- |
+| 31    | valid (setpoint mask) |
+| 30    | collect data |
+| 29    | axis enable mask |
+| 28    | axis enable |
+| 27-24 | control mode, 0=current; 1=voltage/duty cycle |
+| 23-0  | setpoint (see below) |
+
+Note that 24 bits are allocated for the setpoint to support other control modes, such as position or velocity control, in the future. See below for hardware-specific details.
+
+#### QLA and DQLA
+
+For the QLA (and DQLA), only the lower 16-bits are used in motor current or motor voltage control modes.
+
+For each QLA axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output the commanded motor current. The relationship between DAC counts and commanded motor current is shown in the following table. For QLA 1.5+, it is possible to use the DAC to specify motor voltage, instead of current. Also, QLA 1.5+ can use either 4xLTC2601 (1 per channel), or 1xLTC2064 quad DAC for all 4 channels.
 
 | DAC Counts | QLA Motor Current | QLA 1.5+ Motor Voltage |
 |------------|:------------------|:-----------------------|
@@ -887,22 +906,15 @@ For each QLA axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output th
 
 Note that the above specified currents or voltages may be limited due to hardware, including the motor power supply voltage and the motor resistance.
 
-Firmware Rev 8+ register format:
-
-| Bit | Description |
-| --- | --- |
-| 31 | valid (setpoint mask) |
-| 30 | collect data |
-| 29 | axis enable mask |
-| 28 | axis enable |
-| 27-24 | control mode, 0=current; 1=voltage/duty cycle |
-| 23-0 | setpoint, right-aligned |
-
 Example: Set Axis 3 motor current to +254 mA
 
 ``` sh
  ~@: ./quad1394 31 8500
 ```
+#### dRAC
+
+The dRAC uses PWM duty cycle, rather than a DAC, to specify either the commanded motor voltage or current.
+
 ### Offset 2: Extra Data
 This offset is used to provide extra data in the real-time block read packet. Currently, it is only used by the dRAC firmware to return the SUJ potentiometer values, if available (i.e., if dSIB-Si and dSIB-Z-Si are present).  In this case, 5 channels are used to return the primary/redundant pots for the 5 SUJ axes. The first channel is used for the Z axis pot and the other four channels are used for the rotary pots.
 
@@ -1091,11 +1103,11 @@ Starting with Firmware Version 8, this register contains the motor status. The f
 | unused (0) | amp status (1)| requested (1) | control mode | unused (0) | cur_ctrl | fault code | DAC output |
 
 The `requested` bit indicates that the FPGA has accepted the request from the host PC (e.g., via
-the [DAC command register](#offset-1-dac-motor-currents)) to enable the motor amplifier. Note that the
+the [motor command register](#offset-1-motor-command)) to enable the motor amplifier. Note that the
 FPGA may ignore the request due to various interlocks; for example, if the board power is not yet enabled.
 The `amp status` bit indicates whether the amplifier is enabled (1) or disabled (0).
 
-The `control mode` reflects the control mode set via [Offset 1](#offset-1-dac-motor-currents).
+The `control mode` reflects the control mode set via [Offset 1](#offset-1-motor-command).
 The default value is 0 (current control).
 
 The `cur_ctrl` bit is used for QLA 1.5+ to indicate whether the amplifier is configured for

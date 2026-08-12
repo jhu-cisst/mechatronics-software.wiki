@@ -878,7 +878,7 @@ The analog input for Axis 3 is `Vm` = 0x047F × 0.00006866559 = 0.079 V. If the 
 
 This was previously called DAC Motor Currents, because it was the value sent to the QLA digital-to-analog converter (DAC), and the linear amplifier used the analog voltage to set a desired motor current. It was renamed because: (1) for QLA 1.5+, the amplifier can be configured to use the DAC voltage output to set the desired motor voltage (instead of motor current), and (2) the dRAC does not have a DAC and instead uses this value either as a PWM duty cycle (when configured for motor voltage control), or as a setpoint to a closed-loop current controller implemented in the FPGA firmware (when configured for motor current control).
 
-Firmware Rev 8+ register format:
+Firmware Rev 8+ register format (write):
 
 | Bit   | Description |
 | ----- | ----------- |
@@ -893,6 +893,7 @@ Firmware versions prior to Rev 8 only supported motor current control on the QLA
 
 Note that 24 bits are allocated for the setpoint to support other control modes, such as position or velocity control, in the future. See below for hardware-specific details.
 
+This register can be read, but only the setpoint (currently, lowest 16-bits) and, starting with Firmware Rev 10, the control mode (bits 27-24), are valid. All other bits are 0.
 
 #### QLA and DQLA
 

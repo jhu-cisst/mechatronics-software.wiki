@@ -233,14 +233,14 @@ Block reads/writes are also performed for other purposes, such as reading/writin
 
 ### 3.2 Block Write Packet Format
 
-A block write to one board consists of the following packet. For a broadcast block write, multiple packets (one for each board) are concatenated into a single packet.
+A block write to one board consists of the following packet, where M is the number of motors. For a broadcast block write, multiple packets (one for each board) are concatenated into a single packet.
 
 | Quadlet       |  QLA  |  dRAC |  Field (Rev 1-7)      |   Field (Rev 8-10)    |
 |:-------------:|-------|-------|---------------------- |--------------------|
 |    0          |   0   |   0   | Valid, Board-id, [Motor Command 1](#offset-1-motor-command) | Header (board-id, num-quadlets) |
 |    1          |   1   |   1   | Valid, Board-id, [Motor Command 2](#offset-1-motor-command) | Valid, [Motor Command 1](#offset-1-motor-command) |
 |               | ...   | ...   |    ...                |    ...                |
-|    M-1       |   3   |   9   | Valid, Board-id, [Motor Command N](#offset-1-motor-command) | Valid, [Motor Command M-1](#offset-1-motor-command) |
+|    M-1       |   3   |   9   | Valid, Board-id, [Motor Command M](#offset-1-motor-command) | Valid, [Motor Command M-1](#offset-1-motor-command) |
 |    M         |   4   |  10   |[Power / Relay Control](#register-0-status-write) (*) | Valid, [Motor Command M](#offset-1-motor-command) |
 |    M+1       |   5   |  11   |                       |  [Power / Relay Control](#register-0-status-write) |
 
@@ -889,7 +889,10 @@ Firmware Rev 8+ register format:
 | 27-24 | control mode, 0=current; 1=voltage/duty cycle |
 | 23-0  | setpoint (see below) |
 
+Firmware versions prior to Rev 8 only supported motor current control on the QLA; bits 15-0 were used for the motor current setpoint, bits 27-24 were used to specify the board id (on some versions of firmware) and the axis enable and mask (bits 29-28) were not implemented.
+
 Note that 24 bits are allocated for the setpoint to support other control modes, such as position or velocity control, in the future. See below for hardware-specific details.
+
 
 #### QLA and DQLA
 

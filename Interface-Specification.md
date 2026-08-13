@@ -299,7 +299,7 @@ The meaning for each bit is shown in the following table. Note that many fields 
 |    13 | Board-specific     | Unused (0)              | DQLA IO-exp ok (QLA 2)       | Has SUJ Pots (Rev 10+) |
 |    12 | Board-specific     | QLA IO-exp present (Rev 8+) | DQLA IO-exp ok (QLA 1)   | Enable SUJ Check (Rev 10+) |
 |    11 | Board-specific     | QLA amp status 4        | DOUT config valid (QLA 2)    | Unused (0) |
-|    10 | Board-specific     | QLA amp status 3        | DOUT config valid (QLA 1)    | Unused (0) |
+|    10 | Board-specific     | QLA amp status 3        | DOUT config valid (QLA 1)    | Current feedback raw (1) or filtered (0), Rev 10+ |
 |     9 | Board-specific     | QLA amp status 2        | DOUT config (QLA 2)          | Unused (0) |
 |     8 | Board-specific     | QLA amp status 1        | DOUT config (QLA 1)          | Unused (0) |
 |     7 | Board-specific     | QLA amp safety 4        | Safety circuit (QLA 2)       | Unused (0) |
@@ -366,7 +366,7 @@ The bits definitions are as follows:
 |    14  | Mask for DRAC SUJ pot check (Rev 10+) |
 |    13  | DRAC SUJ pots available (Rev 10+) |
 |    12  | Enable DRAC SUJ pot check (Rev 10+) |
-|  11-8  | Masks for QLA amplifier enable |
+|  11-8  | QLA: Masks for amplifier enable; DRAC (Rev 10+): mask (bit 11) for current feedback raw (bit 10) |
 |   7-4  | Unused (0) |
 |   3-0  | QLA Amplifier enable control |
 

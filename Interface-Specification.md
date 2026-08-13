@@ -891,9 +891,7 @@ Firmware Rev 8+ register format (write):
 
 Firmware versions prior to Rev 8 only supported motor current control on the QLA; bits 15-0 were used for the motor current setpoint, bits 27-24 were used to specify the board id (on some versions of firmware) and the axis enable and mask (bits 29-28) were not implemented.
 
-Note that 24 bits are allocated for the setpoint to support other control modes, such as position or velocity control, in the future. See below for hardware-specific details.
-
-This register can be read, but only the setpoint (currently, lowest 16-bits) and, starting with Firmware Rev 10, the control mode (bits 27-24), are valid. All other bits are 0.
+Note that 24 bits are allocated for the setpoint to support other control modes, such as position or velocity control, in the future. See below for hardware-specific details, including reading of this register.
 
 #### QLA and DQLA
 
@@ -910,6 +908,8 @@ For each QLA axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output th
 
 Note that the above specified currents or voltages may be limited due to hardware, including the motor power supply voltage and the motor resistance.
 
+This register can be read, but only the setpoint (currently, lowest 16-bits) and, starting with Firmware Rev 10, the control mode (bits 27-24), are valid. All other bits are 0.
+
 Example: Set Axis 3 motor current to +254 mA
 
 ``` sh
@@ -917,7 +917,11 @@ Example: Set Axis 3 motor current to +254 mA
 ```
 #### dRAC
 
-The dRAC uses PWM duty cycle, rather than a DAC, to specify either the commanded motor voltage or current.
+When writing to this register in current control mode, the lowest 16-bits (setpoint[15:0]) specify the motor current. In voltage control mode, the upper 11 bits (setpoint[23:13]) specify the PWM duty cycle (Firmware Rev 8-9).
+
+Note that the dRAC uses PWM duty cycle, rather than a DAC, to output the motor voltage to the amplifier.
+
+This register can be read, but the lowest 16-bits will contain the most recent motor current setpoint (i.e., it will not provide feedback of the PWM duty cycle specified in voltage control mode). Starting with Firmware Rev 10, the control mode (bits 27-24) are valid. All other bits are 0.
 
 ### Offset 2: Extra Data
 This offset is used to provide extra data in the real-time block read packet. Currently, it is only used by the dRAC firmware to return the SUJ potentiometer values, if available (i.e., if dSIB-Si and dSIB-Z-Si are present).  In this case, 5 channels are used to return the primary/redundant pots for the 5 SUJ axes. The first channel is used for the Z axis pot and the other four channels are used for the rotary pots.
@@ -1102,9 +1106,9 @@ The `lim-set` bit (write-only) must be set to write a new value to `cur-limit`. 
 
 Starting with Firmware Version 8, this register contains the motor status. The format is:
 
-| 31-30      | 29            | 28            | 27-24        | 23-21      | 20       | 19-16      | 15-0       |
-|:----------:|:-------------:|:-------------:|:------------:|:----------:|:--------:|:----------:|:----------:|
-| unused (0) | amp status (1)| requested (1) | control mode | unused (0) | cur_ctrl | fault code | DAC output |
+| 31-30      | 29            | 28            | 27-24        | 23-21      | 20       | 19-16      | 15-0           |
+|:----------:|:-------------:|:-------------:|:------------:|:----------:|:--------:|:----------:|:--------------:|
+| unused (0) | amp status (1)| requested (1) | control mode | unused (0) | cur_ctrl | fault code | control output |
 
 The `requested` bit indicates that the FPGA has accepted the request from the host PC (e.g., via
 the [motor command register](#offset-1-motor-command)) to enable the motor amplifier. Note that the
@@ -1113,6 +1117,9 @@ The `amp status` bit indicates whether the amplifier is enabled (1) or disabled 
 
 The `control mode` reflects the control mode set via [Offset 1](#offset-1-motor-command).
 The default value is 0 (current control).
+
+The `control output` indicates the value written to the amplifier. For QLA/DQLA, this is the same as the lower 16 bits
+written via [Offset 1 (Motor Command)](#offset-1-motor-command). For DRAC, it is the PWM duty cycle; in current control mode, the duty cycle is computed by a digital controller on the FPGA, based on the error between motor current specified in [Offset 1](#offset-1-motor-command) and the measured motor current.
 
 The `cur_ctrl` bit is used for QLA 1.5+ to indicate whether the amplifier is configured for
 current control with analog motor current feedback (1), or for voltage control (0).

@@ -917,7 +917,9 @@ Example: Set Axis 3 motor current to +254 mA
 ```
 #### dRAC
 
-When writing to this register in current control mode, the lowest 16-bits (setpoint[15:0]) specify the motor current. In voltage control mode, the upper 11 bits (setpoint[23:13]) specify the PWM duty cycle (Firmware Rev 8-9).
+Starting with Rev 10, only the lower 16-bits are used in motor current or motor voltage control modes, following the same convention as the QLA/DQLA (i.e., unsigned, offset by 0x8000).
+
+For Firmware Rev 8-9 in voltage control mode, the upper 11 bits (setpoint[23:13]) specified the PWM duty cycle. Current control mode was the same as Firmware Rev 10+.
 
 Note that the dRAC uses PWM duty cycle, rather than a DAC, to output the motor voltage to the amplifier.
 

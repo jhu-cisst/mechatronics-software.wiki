@@ -893,6 +893,8 @@ Firmware versions prior to Rev 8 only supported motor current control on the QLA
 
 Note that 24 bits are allocated for the setpoint to support other control modes, such as position or velocity control, in the future. See below for hardware-specific details, including reading of this register.
 
+Starting with Firmware Rev 10, reading this register will return the last valid command sent by the PC. In prior firmware versions, only the lowest 16-bits were returned (the other bits were 0).
+
 #### QLA and DQLA
 
 For the QLA (and DQLA), only the lower 16-bits are used in motor current or motor voltage control modes.
@@ -908,8 +910,6 @@ For each QLA axis, a 16-bit LTC2601 digital-to-analog (DAC) is used to output th
 
 Note that the above specified currents or voltages may be limited due to hardware, including the motor power supply voltage and the motor resistance.
 
-This register can be read, but only the setpoint (currently, lowest 16-bits) and, starting with Firmware Rev 10, the control mode (bits 27-24), are valid. All other bits are 0.
-
 Example: Set Axis 3 motor current to +254 mA
 
 ``` sh
@@ -922,8 +922,6 @@ Starting with Rev 10, only the lower 16-bits are used in motor current or motor 
 For Firmware Rev 8-9 in voltage control mode, the upper 11 bits (setpoint[23:13]) specified the PWM duty cycle. Current control mode was the same as Firmware Rev 10+.
 
 Note that the dRAC uses PWM duty cycle, rather than a DAC, to output the motor voltage to the amplifier.
-
-This register can be read, but the lowest 16-bits will contain the most recent motor current setpoint (i.e., it will not provide feedback of the PWM duty cycle specified in voltage control mode). Starting with Firmware Rev 10, the control mode (bits 27-24) are valid. All other bits are 0.
 
 ### Offset 2: Extra Data
 This offset is used to provide extra data in the real-time block read packet. Currently, it is only used by the dRAC firmware to return the SUJ potentiometer values, if available (i.e., if dSIB-Si and dSIB-Z-Si are present).  In this case, 5 channels are used to return the primary/redundant pots for the 5 SUJ axes. The first channel is used for the Z axis pot and the other four channels are used for the rotary pots.

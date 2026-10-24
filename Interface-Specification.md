@@ -638,20 +638,20 @@ Bit assignments when reading from the register (all bits are 0 for FPGA V1):
 |------------|:-------------|:-------------|:------------------------------|
 |  31        |      1       |      0       |                               |
 |  30        |   ReqErr     |      1       | V2: Unable to access KSZ8851 registers |
-|  29        |   InitOK     |      0       | V2: PHY initialization successful; V3: Reserved (was EthPort in Rev 8) |
+|  29        |   InitOK     |    Vivado    | V2: PHY initialization successful; V3: ISE (0) or Vivado (1) build, Rev 10+ |
 |  28        |   FrameErr   |   FrameErr   | Unsupported Ethernet frame (not Raw, IPv4 or ARP) |
 |  27        |   IPv4Err    |   IPv4Err    | IPv4 header error (protocol not UDP or ICMP or header version not 4) |
 |  26        |   UDPErr     |   UDPErr     | UDP port not 1394   |
 |  25        |   DestErr    |   DestErr    | Incorrect destination address |
 |  24        |  AccessErr   |   AccessErr  | Unable to access internal bus on FPGA |
-|  23        |  StateErr    |   Clk125OK   | V2: Invalid state in link layer (KSZ8851) state machine; V3: 125 MHz clock ok, Rev 9 |
+|  23        |  StateErr    |   Clk125OK   | V2: Invalid state in link layer (KSZ8851) state machine; V3: 125 MHz clock ok, Rev 9+ |
 |  22        | EthStateErr  | EthStateErr  | Invalid state in Ethernet send/receive state machine |
 |  21        | Unused (0)   |   Clk200OK   | V3: 200 MHz clock ok |
 |  20        |   UDP        |   UDP        | System is operating in UDP mode (1) or Raw mode (0) |
 |  19        |  LinkStat    |   Unused (0) | V2: 1 -> Link On (for V3, see PortStatus below) |
 |  18        |  EthIdle     |   Unused (0) | V2: 1 -> link layer (KSZ8851) state machine is idle |
 |  17        |  WaitInfo    |     0        | V2: State machine is waiting to receive (1), send (2) or flush (3) |
-|  16        |     *        |   PsEth      | V3: PS Ethernet enabled, Rev 9 |
+|  16        |     *        |   PsEth      | V3: PS Ethernet enabled, Rev 9+ |
 |  15-8      |   RegData    | Port Status[2] | V2: Result of register read; V3: Status for Eth2 |
 |  7-0       |   RegData    | Port Status[1] | V2: Result of register read; V3: Status for Eth1 |
 
@@ -686,14 +686,14 @@ Bit assignments when writing to the register for FPGA V2 and V3:
 | Bits       | FPGA V3    | Description          |
 |------------|:-----------|:---------------------|
 |  31        | 0          | Reserved             |
-|  30        | ClearErrS  | Clear Ethernet switch errors, Rev 9 |
+|  30        | ClearErrS  | Clear Ethernet switch errors, Rev 9+ |
 |  29        | ClearErrN  | Clear network layer (EthernetIO) errors |
 |  28        | MaskL      | Mask for Port Control bits |
 |  27        | MaskIRQ    | Mask for Port IRQ disable  |
 |  26        | MaskReset  | Mask for Port reset        |
 |  25        | MaskPsEth  | Mask for Port PS Ethernet enable  |
 |  24-17     | 0          | Reserved               |
-|  16        | 1          | Enable(1)/Disable(0) PS Ethernet (if MaskPsEth also set), Rev 9 |
+|  16        | 1          | Enable(1)/Disable(0) PS Ethernet (if MaskPsEth also set), Rev 9+ |
 |  15-8      | Port Control[2] | Eth2 Port Control |
 |  7-0       | Port Control[1] | Eth1 Port Control |
 

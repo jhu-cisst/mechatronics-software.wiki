@@ -1072,18 +1072,25 @@ are both available.
 
 #### Motor Config Register Read
 
-| 31-26      | 25             | 24            | 23-16        | 15-0       |
-|:----------:|:--------------:|:-------------:|:------------:|:----------:|
-| unused (0) | volt-avail (1) | cur-avail (1) |  amp-delay   | cur-limit  |
+| 31-28      |         27         |        26          | 25             | 24            | 23-16        | 15-0       |
+|:----------:|:------------------:|:------------------:|:--------------:|:-------------:|:------------:|:----------:|
+| unused (0) | dig-cur-config (1) | dig-cur-active (1) | volt-avail (1) | cur-avail (1) |  amp-delay   | cur-limit  |
 
 #### Motor Config Register Write
 
-| 31-30        | 29-26      |  25           | 24          | 23-16      | 15-0       |
-|:------------:|:----------:|:-------------:|:-----------:|:----------:|:----------:|
-| reserved (0) | unused (0) | delay-set (1) | lim-set (1) | amp-delay  | cur-limit  |
+| 31-28      |       27        |        26          |  25           | 24          | 23-16      | 15-0       |
+|:----------:|:---------------:|:------------------:|:-------------:|:-----------:|:----------:|:----------:|
+| unused (0) | dig-cur-set (1) | dig-cur-active (1) | delay-set (1) | lim-set (1) | amp-delay  | cur-limit  |
 
 
 #### Motor Config Definitions
+
+The `dig-cur-config` bit (read-only) indicates that the QLA digital current controller has been configured (i.e., all
+parameters, such as PID gains, have been written by host). This is not yet available in the released firmware.
+
+The `dig-cur-active` bit (read-write) indicates whether the QLA digital current controller (1) or analog current
+controller (0) is active. It can be updated by writing to the register, while also setting the `dig-cur-set` bit.
+This is not yet available in the released firmware.
 
 The `volt-avail` bit (read-only) indicates whether the amplifier supports motor voltage control (1 for QLA 1.5+)
 

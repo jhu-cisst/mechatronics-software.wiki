@@ -1078,9 +1078,9 @@ are both available.
 
 #### Motor Config Register Write
 
-| 31-28      |       27        |        26          |  25           | 24          | 23-16      | 15-0       |
-|:----------:|:---------------:|:------------------:|:-------------:|:-----------:|:----------:|:----------:|
-| unused (0) | dig-cur-set (1) | dig-cur-active (1) | delay-set (1) | lim-set (1) | amp-delay  | cur-limit  |
+| 31-30        | 29-28      |       27        |        26          |  25           | 24          | 23-16      | 15-0       |
+|:------------:|:----------:|:---------------:|:------------------:|:-------------:|:-----------:|:----------:|:----------:|
+| reserved (0) | unused (0) | dig-cur-set (1) | dig-cur-active (1) | delay-set (1) | lim-set (1) | amp-delay  | cur-limit  |
 
 
 #### Motor Config Definitions
